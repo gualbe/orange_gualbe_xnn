@@ -3,9 +3,16 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-xnn/).
 
-## 0.1.0 (sin publicar)
+## 0.1.0 (fecha pendiente: sin publicar)
 
-Primera versión: diez widgets, con la interfaz y la ayuda en inglés y en español.
+Primera versión. Add-on para [Orange Data Mining](https://orangedatamining.com/) que mira las filas más parecidas a cada
+una, su vecindario, y lo usa para dibujar las clases, revisar las filas dudosas y ayudar a otros modelos.
+
+**No promete más de lo que da.** Medido en 15 conjuntos de datos, XNN ordena mejor las filas que el kNN normal cuando hay
+pocos vecinos, pero no acierta más; las etiquetas extendidas mejoran a un árbol solo, un modelo por grupo mejora también a
+un bosque, y los pesos no ayudan a ningún modelo. Cada widget enseña su referencia y dice cuándo no hay mejora.
+
+Son diez widgets, en la categoría **Extended Nearest Neighbors**, con la interfaz y la ayuda en inglés y en español:
 
 - **Class Space**: el mapa de las clases. Una línea con dos, un triángulo con tres y, con más, un corro o una clase
   frente a su rival y el resto, diciendo qué parte de las diferencias se ve. Selección enlazada y perfil al señalar.
@@ -26,3 +33,7 @@ Primera versión: diez widgets, con la interfaz y la ayuda en inglés y en espa�
 - Seis workflows de ejemplo.
 - [Manual de usuario](https://gualbe.github.io/orange_gualbe_xnn/) en español, también en PDF y Word: las ideas necesarias, los
   widgets control a control, cuándo ayuda cada uno y cuándo no, y once ejercicios con sus soluciones.
+
+Se ha probado en macOS, con Orange 3.40 (Python 3.11) y 3.41 (Python 3.12). En Windows, en Linux y con versiones
+anteriores de Orange no se ha probado: si algo falla, cuéntalo en
+[Issues](https://github.com/gualbe/orange_gualbe_xnn/issues).
