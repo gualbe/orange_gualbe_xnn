@@ -157,7 +157,7 @@ class OWSubproblemLearner(GroupsWidget):
             if not len(y):
                 return "–"
             if not var.is_discrete:
-                return var.str_val(y.mean())
+                return short(y.mean())
             count = np.bincount(y.astype(int), minlength=len(var.values)) / len(y)
             return ", ".join("%s: %s" % (var.values[c], percent(count[c]))
                              for c in np.argsort(-count, kind="stable")[:2] if count[c] > 0)
@@ -167,7 +167,7 @@ class OWSubproblemLearner(GroupsWidget):
                    Column(var.name, classes), Column(tr("What sets it apart"), lambda i: look.traits[i])]
         if r.versus is not None:
             show = percent if var.is_discrete else short
-            for key, title in ((ALONE, "Single"), ("mine", "By groups")):
+            for key, title in ((ALONE, "Single"), ("mine", "Groups")):
                 columns.insert(-1, Column(tr(title), lambda i, key=key: show(self._hits(r, key, i)), tip=lambda i: tr(
                     "Accuracy in the rows of this group, predicted without them") if var.is_discrete else tr(
                     "Error (RMSE) in the rows of this group, predicted without them")))

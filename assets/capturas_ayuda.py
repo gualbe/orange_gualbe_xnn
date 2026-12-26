@@ -27,10 +27,15 @@ from AnyQt.QtWidgets import QApplication                 # noqa: E402
 
 from PIL import Image                                    # noqa: E402
 
-from Orange.data import Table                            # noqa: E402
+import numpy as np                                       # noqa: E402
+from Orange.classification import (LogisticRegressionLearner, NaiveBayesLearner,  # noqa: E402
+                                   RandomForestLearner, TreeLearner)
+from Orange.data import ContinuousVariable, DiscreteVariable, Domain, Table  # noqa: E402
+from Orange.evaluation import CrossValidation, Results   # noqa: E402
 from orangecontrib.orange_gualbe_xnn import i18n         # noqa: E402
 from orangecontrib.orange_gualbe_xnn.widgets import (  # noqa: E402
-    owclassspace, owneighborhoodexplorer, owrowreliability, owxnn)
+    owclassspace, owclasssplitter, owenhancedlearner, owneighborhoodexplorer, owneighborhoodfeatures,
+    owneighborhoodsubset, owrowreliability, owsubproblemlearner, owsupportconfidence, owxnn)
 
 IDIOMA = sys.argv[1]
 SALIDA = sys.argv[2] if len(sys.argv) > 2 else os.path.join(RAIZ, "doc", "images")
@@ -49,15 +54,21 @@ def calcula(w):
         quieto = 0 if w.task is not None else quieto + 1
 
 
-def abre(modulo, clase, datos, **ajustes):
+def abre(modulo, clase, datos, modelo=None, **ajustes):
     cls = getattr(modulo, clase)
     w = cls.__new__(cls, stored_settings=ajustes)
     w.__init__()
     w.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
     w.show()
     w.resize(w.sizeHint())                  # antes de show() no tiene efecto
-    w.set_data(Table(datos))
-    w.handleNewSignals()
+    if modelo is not None:
+        w.set_learner(modelo)
+    if isinstance(datos, Results):
+        w.set_results(datos)
+    else:
+        w.set_data(Table(datos) if isinstance(datos, str) else datos)
+    if hasattr(w, "handleNewSignals"):
+        w.handleNewSignals()
     calcula(w)
     return w
 
@@ -88,4 +99,23 @@ w.go(70)
 captura(w, "neighborhoodexplorer")
 captura(abre(owxnn, "OWXNN", "heart_disease", k_value=3), "xnn")
 captura(abre(owrowreliability, "OWRowReliability", "heart_disease", take_wrong=True), "rowreliability")
+corazon = Table("heart_disease")
+arbol = TreeLearner(min_samples_leaf=2, max_depth=100, sufficient_majority=.95)
+captura(abre(owneighborhoodfeatures, "OWNeighborhoodFeatures", corazon), "neighborhoodfeatures")
+captura(abre(owenhancedlearner, "OWEnhancedLearner", corazon, arbol), "enhancedlearner")
+# datos inventados: una clase en tres sitios
+sitios = (((0, 0), 90, 0), ((5, 0), 80, 0), ((0, 5), 70, 0), ((4.2, 4.4), 60, 1), ((2.4, 2.2), 50, 1),
+          ((-1.5, 2.5), 40, 2))
+azar = np.random.default_rng(1)
+animales = Table.from_numpy(
+    Domain([ContinuousVariable("width"), ContinuousVariable("height")],
+           DiscreteVariable("kind", ("bird", "fish", "plant"))),
+    np.vstack([azar.normal(size=(n, 2)) * .75 + s for s, n, _ in sitios]),
+    np.concatenate([np.full(n, c, float) for _, n, c in sitios]))
+captura(abre(owclasssplitter, "OWClassSplitter", animales, LogisticRegressionLearner()), "classsplitter")
+captura(abre(owsubproblemlearner, "OWSubproblemLearner", corazon, arbol), "subproblemlearner")
+captura(abre(owneighborhoodsubset, "OWNeighborhoodSubset", corazon), "neighborhoodsubset")
+captura(abre(owsupportconfidence, "OWSupportConfidence", CrossValidation(
+    k=10, random_state=0, store_data=True)(corazon, [
+        LogisticRegressionLearner(), RandomForestLearner(random_state=0), arbol])), "supportconfidence")
 os._exit(0)                                 # Qt a veces falla al cerrarse

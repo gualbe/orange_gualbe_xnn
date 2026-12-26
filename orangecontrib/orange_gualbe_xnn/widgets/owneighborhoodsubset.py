@@ -232,7 +232,7 @@ class OWNeighborhoodSubset(XnnWidget):
         gap = np.ptp(every) * .06 or .05
         v.setYRange(every.min() - gap, every.max() + gap, padding=0)
         v.setXRange(.5, max(len(x), 2) + .5, padding=0)
-        v.set_heading("%s %s &nbsp; %s %s &nbsp; %s %s" % (
+        v.set_heading("%s&nbsp;%s &nbsp; %s&nbsp;%s &nbsp; %s&nbsp;%s" % (
             dot(RED), tr("the best found"), dot(BLUE, "- -"), tr("all the variables"), dot(GREY, "—"),
             tr("with the classes shuffled")))
         order, entered = self._order(), len(s.path.order)
@@ -268,7 +268,7 @@ class OWNeighborhoodSubset(XnnWidget):
         else:
             out.append(tr("They do better than all of them: the others blur the neighborhoods."))
         out.append("<small>%s</small>" % tr(
-            "The merit goes from 0 to 1, and it is what was used to choose. To know what to expect, give the "
+            "The best merit possible is 1, and it is what was used to choose. To know what to expect, give the "
             "Preprocessor to a model in Test and Score: it repeats the search with the training rows."))
         return out
 

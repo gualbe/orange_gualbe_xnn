@@ -302,6 +302,8 @@ ES = {
     "they are of similar sizes.": "tienen tamaños parecidos.",
     "there would be fewer than {} rows in each zone.": "quedarían menos de {} filas en cada zona.",
     "{} into {}": "{} en {}",
+    "and {} more": "y {} más",
+    "the other classes": "las demás clases",
     "Where separate zones are seen": "Donde se ven zonas separadas",
     "The large ones, to match the smallest": "Las grandes, para igualar a la menor",
     "All of them, into as many": "Todas, en las mismas zonas",
@@ -358,8 +360,8 @@ ES = {
     "Merit": "Mérito",
     "<b>{}</b> of the {} variables, with a merit of {}.":
         "<b>{}</b> de las {} variables, con un mérito de {}.",
-    "The merit goes from 0 to 1, and it is what was used to choose. To know what to expect, give the Preprocessor to a model in Test and Score: it repeats the search with the training rows.":
-        "El mérito va de 0 a 1 y es lo que se ha usado para elegir. Para saber qué esperar, dale el Preprocessor a un modelo en Test and Score: repite la búsqueda con las filas de entrenamiento.",
+    "The best merit possible is 1, and it is what was used to choose. To know what to expect, give the Preprocessor to a model in Test and Score: it repeats the search with the training rows.":
+        "El mérito llega como mucho a 1 y es lo que se ha usado para elegir. Para saber qué esperar, dale el Preprocessor a un modelo en Test and Score: repite la búsqueda con las filas de entrenamiento.",
     "There are {} rows: the search uses a sample of {}.":
         "Hay {} filas: la búsqueda usa una muestra de {}.",
     "the best found": "lo mejor encontrado",
@@ -408,7 +410,7 @@ ES = {
     "Rows with similar neighborhoods": "Filas con vecindarios parecidos",
     "Rows in between belong to several": "Las de en medio son de varios",
     "Single": "Uno solo",
-    "By groups": "Por grupos",
+    
     "Support: rows it answers (%)": "Soporte: filas a las que contesta (%)",
     "Confidence: right among them (%)": "Confianza: aciertos entre ellas (%)",
     "It is surer when it is right than when it is wrong {} of the times; 50 % would be chance.":
@@ -439,7 +441,7 @@ ES = {
         "Su seguridad no dice nada de si acierta.",
     "Model {}": "Modelo {}",
     "It is at least this sure": "Está al menos así de seguro",
-    "The surest rows, up to": "Las filas más seguras, hasta",
+    "The surest rows, about": "Las más seguras, más o menos",
     "It gets right at least": "Acierta al menos",
 }
 

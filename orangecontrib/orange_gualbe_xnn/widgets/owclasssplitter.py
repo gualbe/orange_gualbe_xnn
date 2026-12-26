@@ -33,6 +33,10 @@ def _look(mode, parts, scaling, seed):
     return work
 
 
+#: clases partidas que se nombran en el resumen
+MOST_TOLD = 4
+
+
 class OWClassSplitter(GroupsWidget):
     name = "Class Splitter"
     description = "Splits classes into zones so that a Learner can learn each one apart. It always answers " \
@@ -119,7 +123,8 @@ class OWClassSplitter(GroupsWidget):
                 tr("they are of similar sizes.") if self.mode == BALANCE and
                 max(s.size) >= 2 * LEAST else tr("there would be fewer than {} rows in each zone.").format(LEAST))]
         out = [say("{} classes are split:", num(len(cut), 0)) + " " + ", ".join(
-            tr("{} into {}").format(esc(s.var.values[c]), len(s.pieces(c))) for c in cut) + "."]
+            [tr("{} into {}").format(esc(s.var.values[c]), len(s.pieces(c))) for c in cut[:MOST_TOLD]]
+            + ([tr("and {} more").format(len(cut) - MOST_TOLD)] if len(cut) > MOST_TOLD else [])) + "."]
         count = [sum(s.size[i] for i in s.pieces(c)) for c in s.classes]
         out.append(tr("The largest class was {} times the smallest; now, the largest zone is {} times.").format(
             num(max(count) / min(count), 1), num(max(s.size) / min(s.size), 1)))

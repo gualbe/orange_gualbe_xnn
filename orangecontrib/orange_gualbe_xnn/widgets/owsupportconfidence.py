@@ -22,7 +22,7 @@ from ._common import (GREY, RED, Note, NumberAxis, boolean, class_colors, dark_i
                       one_of, percent, plot, rule, sanitize_settings)
 from ._table import Column, Table
 
-RULE_NAMES = ((CONFIDENCE, "It is at least this sure"), (SHARE, "The surest rows, up to"),
+RULE_NAMES = ((CONFIDENCE, "It is at least this sure"), (SHARE, "The surest rows, about"),
               (ACCURACY, "It gets right at least"))
 OTHERS = ("#3F78B8", "#3B8F5A", "#E08A2B", "#8A5CB8", "#4FA3A5", "#A86B3C")
 

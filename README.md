@@ -8,7 +8,7 @@
 
 Add-on for [Orange Data Mining](https://orangedatamining.com/): **what the neighborhood of each row says about its
 class**. The label says which class a row belongs to, but not whether it is in the middle of its class, on the
-border or surrounded by another one. Its neighbors do. Four widgets, in the **Extended Nearest Neighbors**
+border or surrounded by another one. Its neighbors do. Ten widgets, in the **Extended Nearest Neighbors**
 category, with their interface and help in English and Spanish.
 
 | Widget | What it does |
@@ -17,10 +17,19 @@ category, with their interface and help in English and Spanish.
 | **Neighborhood Explorer** | One row: its neighbors and what each votes, the nearest row of each class, and which variables bring them together or keep them apart. Also without a class, or with rows from another table. |
 | **XNN** | Learner and model. Neighbors vote with their label, with their own neighborhood too, or with how near each class is. Fixed k, chosen by leave-one-out or one per row, with the curve of ordinary kNN in the same chart. Categorical and numeric targets. |
 | **Row Reliability** | Safe, borderline, rare and outlying rows, and labels that look wrong, in a table to review them. You decide what to set aside; its Preprocessor only cleans the training rows. |
+| **Neighborhood Features** | New variables with what the neighbors say (votes, how near each class is, how far they reach), for any model, without giving the class away. |
+| **Enhanced Learner** | Any Learner, helped by extended labels, new columns or weights, and compared with the model alone. |
+| **Class Splitter** | Splits classes that are several groups in one, so that a simple model can learn them. It always answers with the original classes. |
+| **Subproblem Learner** | A model for each group of rows and a shared answer for those in between. It tells whether that beats a single model. |
+| **Neighborhood Subset** | The variables that are enough for the neighbors, next to what would be found with the classes shuffled. |
+| **Support & Confidence** | How often a model is right if it only answers when it is sure, for any model tested in Orange. |
 
 **What to expect.** Compared with ordinary kNN in 15 data sets, XNN orders the rows better when there are few
 neighbors (with 3, AUC 0.892 against 0.877, better in 13 of 15), but it does not get more rows right, and with many
-neighbors it gets fewer. Every widget shows its reference and says so when there is no improvement.
+neighbors it gets fewer. The help of the neighborhood depends on the model: in the same data sets, extended labels take
+a single tree from an AUC of 0.832 to 0.888 (better in 15 of 15) and a model for each group improves random forests in
+14 of 15, but weights help no model and splitting classes helps only naive Bayes. Every widget shows its reference and
+says so when there is no improvement.
 
 It needs nothing but Orange. Tested on macOS with Orange 3.40 and 3.41; not yet on Windows or Linux. To start, open
 **Help → Example Workflows** and look for “Extended Nearest Neighbors”. To install it, in Orange: **Options →
@@ -56,12 +65,21 @@ No necesita nada más que Orange. Se ha probado en macOS con Orange 3.40 y 3.41;
 | **Neighborhood Explorer** | Una fila: sus vecinos y qué vota cada uno, la más cercana de cada clase y qué variables los acercan o los separan. También sin clase, o con filas de otra tabla. |
 | **XNN** | Learner y modelo. Los vecinos votan con su etiqueta, también con su propio vecindario, o con lo cerca que está cada clase. k fijo, elegido dejando una fuera o uno por fila, con la curva del kNN normal en el mismo gráfico. Objetivo de categorías o numérico. |
 | **Row Reliability** | Filas seguras, de frontera, raras y aisladas, y etiquetas que parecen erróneas, en una tabla para revisarlas. Tú decides qué apartar; su Preprocessor solo limpia las filas de entrenamiento. |
+| **Neighborhood Features** | Variables nuevas con lo que dicen los vecinos (votos, lo cerca que está cada clase, hasta dónde llegan), para cualquier modelo y sin delatar la clase. |
+| **Enhanced Learner** | Un Learner cualquiera, ayudado con etiquetas extendidas, columnas nuevas o pesos, y comparado con el modelo solo. |
+| **Class Splitter** | Parte las clases que son varios grupos en uno, para que un modelo sencillo las aprenda. Contesta siempre con las clases originales. |
+| **Subproblem Learner** | Un modelo para cada grupo de filas y una respuesta compartida para las de en medio. Dice si eso gana a un solo modelo. |
+| **Neighborhood Subset** | Las variables que les bastan a los vecinos, junto a lo que se encontraría con las clases barajadas. |
+| **Support & Confidence** | Cuánto acierta un modelo si solo contesta cuando está seguro, con cualquier modelo probado en Orange. |
 
 ### Qué esperar
 
 Comparado con el kNN normal en 15 conjuntos de datos, XNN ordena mejor las filas cuando hay pocos vecinos (con 3, AUC
-0,892 frente a 0,877, mejor en 13 de 15), pero no acierta más, y con muchos vecinos acierta menos. Cada widget enseña su
-referencia y dice cuándo no hay mejora.
+0,892 frente a 0,877, mejor en 13 de 15), pero no acierta más, y con muchos vecinos acierta menos.
+
+La ayuda del vecindario depende del modelo: en los mismos conjuntos, las etiquetas extendidas llevan un árbol solo de un
+AUC de 0,832 a 0,888 (mejor en 15 de 15) y un modelo por grupo mejora al bosque en 14 de 15, pero los pesos no ayudan a
+ningún modelo y partir las clases solo ayuda a naive Bayes. Cada widget enseña su referencia y dice cuándo no hay mejora.
 
 ### El método
 
@@ -72,9 +90,12 @@ Se explica en la ayuda de cada widget, con sus referencias bibliográficas.
 En Orange, menú **Help → Example Workflows**: el título de los ejemplos de este
 add-on empieza por «Extended Nearest Neighbors».
 
-1. **Lo que dice el vecindario**: los cuatro widgets con los datos iris.
+1. **Lo que dice el vecindario**: los cuatro widgets básicos con los datos iris.
 2. **XNN frente al kNN normal**: los mismos vecinos, con validación cruzada.
 3. **Limpiar sin hacer trampa**: por qué no se prueba un modelo sin las filas difíciles.
+4. **Ayudar a un árbol**: etiquetas extendidas, un árbol por grupo y contestar solo cuando está seguro.
+5. **Menos variables, o variables nuevas**: Neighborhood Subset y Neighborhood Features, probados sin hacer trampa.
+6. **Clases en trozos**: naive Bayes con las clases del Titanic partidas en zonas.
 
 Se describen en `assets/generar_ejemplos.py`, que los monta con los widgets reales
 y los guarda en `orangecontrib/orange_gualbe_xnn/tutorials/`:
@@ -93,7 +114,8 @@ pip install sphinx
 python -m sphinx -b html doc orangecontrib/orange_gualbe_xnn/_help/html
 ```
 
-Las capturas las hace `assets/capturas_ayuda.py`, y las cifras, `assets/medir_xnn.py` y `assets/medir_limpieza.py`.
+Las capturas las hace `assets/capturas_ayuda.py`, y las cifras, `assets/medir_xnn.py`,
+`assets/medir_limpieza.py` y `assets/medir_mejoras.py`.
 
 ### Mantenimiento y publicación en PyPI
 

@@ -22,12 +22,16 @@ from ..core.tables import add_metas, number as number_var
 from ..core.tells import tells
 from ..i18n import LocalizedError, LocalizedMessage, tr
 from ._base import DISTANCE_RULES, XnnWidget, feed
-from ._common import (BLUE, RED, Note, NumberAxis, boolean, class_colors, dot, esc, is_dark, legible, num,
+from ._common import (BLUE, GREY, RED, Note, NumberAxis, boolean, class_colors, dot, esc, is_dark, legible, num,
                       number, plot, sanitize_settings)
 from ._table import Column, Table
 
 PART_NAMES = (("use_shares", SHARES, "How its neighbors vote"), ("use_nearest", NEAREST, "How near each class is"),
               ("use_reach", REACH, "How far its neighborhood reaches"))
+
+
+#: clases que se distinguen en el gráfico
+MOST_DRAWN = 8
 
 
 class Findings:
@@ -308,7 +312,9 @@ class OWNeighborhoodFeatures(XnnWidget):
             return
         else:
             colors = class_colors(r.var, dark)
-            groups = [(r.y == c, colors[c], r.var.values[c]) for c in r.present]
+            groups = [(r.y == c, colors[c], r.var.values[c]) for c in self._drawn(r, attribute.name)]
+            if len(groups) == 1 < len(r.present):       # la clase de la que habla la columna, y las demás
+                groups.append((np.isfinite(r.y) & ~groups[0][0], GREY, tr("the other classes")))
         left.setLabel(tr("Part of the rows of each class") if r.var is not None else tr("Part of the rows"))
         high = 0
         if attribute.is_discrete:
@@ -333,9 +339,20 @@ class OWNeighborhoodFeatures(XnnWidget):
                 high = max(high, share.max())
             v.setXRange(edges[0], edges[-1], padding=.02)
         v.setYRange(0, high * 1.06 or 1, padding=0)
-        shown = groups[:8]
-        v.set_heading(" &nbsp; ".join("%s %s" % (dot(c), esc(t)) for _, c, t in shown if t is not None)
-                      + (" …" if len(groups) > 8 else ""))
+        v.set_heading(" &nbsp; ".join("%s&nbsp;%s" % (dot(c), esc(t if len(t) <= 24 else t[:23] + "…"))
+                                      for _, c, t in groups if t is not None)
+                      + (" …" if r.var is not None and 1 < MOST_DRAWN == len(groups) < len(r.present) else ""))
+
+    @staticmethod
+    def _drawn(r, name):
+        """Las clases que se dibujan: con muchas, la de la columna o las más frecuentes."""
+        if len(r.present) <= MOST_DRAWN:
+            return r.present
+        mine = [c for c in r.present if name.endswith("(%s)" % r.var.values[c])]
+        if mine:
+            return mine[:1]
+        size = np.bincount(r.y[np.isfinite(r.y)].astype(int), minlength=len(r.var.values))
+        return sorted(r.present, key=lambda c: (-size[c], c))[:MOST_DRAWN]
 
     def _range(self, x, y):
         for v, put in ((x, self.view.setXRange), (y, self.view.setYRange)):

@@ -53,9 +53,16 @@ Por defecto, mientras el usuario no diga otra cosa (propuesto por la coordinador
 | Neighborhood Explorer | `owneighborhoodexplorer.py` / `OWNeighborhoodExplorer` | Una fila y sus vecinos: votos, la más cercana de cada clase y la parte de cada variable. Sirve sin clase. |
 | XNN | `owxnn.py` / `OWXNN` | Learner y modelo; k fijo, elegido o por fila; curva de k junto al kNN normal. |
 | Row Reliability | `owrowreliability.py` / `OWRowReliability` | Tipos de fila, etiquetas sospechosas y qué apartar. Preprocessor que solo limpia el entrenamiento. |
+| Neighborhood Features | `owneighborhoodfeatures.py` / `OWNeighborhoodFeatures` | Columnas del vecindario y cuánto dice cada una. Preprocessor. |
+| Enhanced Learner | `owenhancedlearner.py` / `OWEnhancedLearner` | Etiquetas extendidas, columnas o pesos para cualquier Learner, comparados con él solo. |
+| Class Splitter | `owclasssplitter.py` / `OWClassSplitter` | Clases partidas en zonas; el modelo contesta con las originales. |
+| Subproblem Learner | `owsubproblemlearner.py` / `OWSubproblemLearner` | Un modelo por grupo y reparto suave; dice si gana al único. |
+| Neighborhood Subset | `owneighborhoodsubset.py` / `OWNeighborhoodSubset` | Curva de mérito, ranking y clases barajadas. Preprocessor. |
+| Support & Confidence | `owsupportconfidence.py` / `OWSupportConfidence` | Curva soporte–confianza de unos Evaluation Results. |
 
 Piezas comunes en `widgets/`: `_base.py` (`XnnWidget`: tareas, mensajes, caja de la distancia), `_chart.py` (dibujo de puntos con
-selección, formas por tipo, nombre de las filas), `_table.py` (tablas grandes con barras), `_common.py` (formatos, ajustes).
+selección, formas por tipo, nombre de las filas), `_table.py` (tablas grandes con barras), `_common.py` (formatos, ajustes),
+`_enhancer.py` (Learner → Learner con comparación), `_groups.py` (mapa y tabla de grupos), `_strips.py` (las tiras).
 
 ## Motor (`core/`)
 
@@ -64,8 +71,12 @@ selección, formas por tipo, nombre de las filas), `_table.py` (tablas grandes c
 - `profile.py`: `Study` es lo que usan los widgets: vecinos, perfil de clase (`neighbors`, `geometric`, `blended`), tipos.
 - `xnn.py`: `XNNLearner`/`XNNModel`; `Training` da la curva de k dejando una fuera de verdad (sin el rastro de la fila en las
   etiquetas de sus vecinos). `reliability.py`: sospecha, reglas y `RemoveDoubtful`. `around.py`: una fila. `layout.py`: el mapa.
+- `features.py`: las columnas del vecindario; las filas idénticas se miden por mitades, porque quitarse cada una a sí misma
+  delata su clase. `enhance.py`, `split.py`, `subproblems.py`: los Learner; heredan de `models.Wrapped`. `zones.py`: zonas y
+  si de verdad se ven. `subset.py`: búsqueda de variables. `support.py`: contestar solo si se está seguro.
+- `compare.py`: modelos con las mismas particiones y varianza corregida; es lo que dice «ayuda» o «no hay diferencia clara».
 - Los empates se reparten: el resultado no depende del orden de las filas.
-- Orange da por iguales dos nominales con los valores en otro orden y no los convierte: `XNNModel.data_to_model_domain` sí.
+- Orange da por iguales dos nominales con los valores en otro orden y no los convierte: `models.Wrapped` sí.
 
 ## Workflows de ejemplo
 
@@ -75,7 +86,7 @@ Se describen en `assets/generar_ejemplos.py` y se generan con el Python de Orang
 widget o sus ajustes, hay que regenerarlos. El generador fija todos los ajustes (`completa`): al cerrar un widget, Orange
 deja los suyos como valores de partida del siguiente, y los de un ejemplo pasarían a los demás.
 
-Las cifras de la ayuda salen de `assets/medir_xnn.py` y `assets/medir_limpieza.py`, que las guardan en `tests/datos/`;
+Las cifras de la ayuda salen de `assets/medir_xnn.py`, `medir_limpieza.py` y `medir_mejoras.py`, que las guardan en `tests/datos/`;
 `tests/test_cifras.py` comprueba que coinciden. `tests/lanza.sh [Orange|Orange-Gualbe]` lanza los tests en paralelo.
 
 ## Pruebas
@@ -113,5 +124,4 @@ repo no necesitan versión nueva.
 
 ## Pendientes conocidos
 
-- Entrega B: Neighborhood Features, Enhanced Learner, Class Splitter, Subproblem Learner, Neighborhood Subset y Support & Confidence.
 - Probado solo en macOS.
