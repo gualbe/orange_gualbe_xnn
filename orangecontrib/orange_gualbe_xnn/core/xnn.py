@@ -23,7 +23,7 @@ from Orange.base import Learner, Model
 
 from ..i18n import LocalizedError
 from .cancel import check
-from .neighbors import TOL, UNIFORM, WEIGHTS, Index, first_rows, sweep, taken
+from .neighbors import UNIFORM, WEIGHTS, Index, sweep
 from .profile import cells, geometric, nearest_to, one_hot
 from .space import EUCLIDEAN, METRICS, SCALINGS, STD, Space, dense
 
@@ -32,85 +32,106 @@ FIXED, AUTO, ROW = K_MODES = ("fixed", "auto", "row")
 #: Con un k por fila: filas cercanas cuyo error se mira, y a cuántas equivale la media de todas
 LOCAL, GLOBAL = 25, 15
 CHUNK = 1024
+#: De aquí en adelante, el cuadrado de un error ya no es un número
+HUGE = 1e150
+
+
+class Hoods:
+    """La media de los k vecinos de una fila de cada punto, y lo que sería sin otra fila.
+
+    De los vecinos solo hacen falta tres sumas: la de los que entran enteros, la del grupo de
+    empatados que se reparte los últimos sitios y la del grupo siguiente, que solo cuenta si al
+    quitar una fila queda hueco."""
+
+    def __init__(self, index, near, h, k, should_stop=None):
+        self.index, self.h, self.k = index, h, k
+        total, m = index.total(h), len(index.points)
+        #: filas y suma de los que entran, del grupo del borde y del siguiente
+        self.n, self.sums = np.zeros((3, m)), np.zeros((3, m, h.shape[1]))
+        #: a qué distancia está el borde, y si la propia fila está en ese grupo
+        self.edge, self.own = np.full(m, np.inf), np.zeros(m, bool)
+        step = near.step(h.shape[1])
+        for a in range(0, m, step):
+            check(should_stop)
+            at = np.arange(a, min(a + step, m))
+            found = near.take(at)
+            mean, d, n = found.pool(index.size[found.idx], total[found.idx])
+            sums = mean * n[..., None]
+            n[:, 0] -= 1                        # la propia fila; su valor se resta luego
+            after, r = np.cumsum(n, axis=1), np.arange(len(at))
+            full = after[:, -1] >= k
+            b = np.where(full, (after >= k).argmax(axis=1), n.shape[1])
+            inside = np.arange(n.shape[1]) < b[:, None]
+            self.n[0, at] = (n * inside).sum(axis=1)
+            self.sums[0, at] = (sums * inside[..., None]).sum(axis=1)
+            for g in (1, 2):
+                here = np.flatnonzero(b + g - 1 < n.shape[1])
+                c = b[here] + g - 1
+                self.n[g, at[here]] = n[r[here], c]
+                self.sums[g, at[here]] = sums[r[here], c]
+            self.edge[at[full]] = d[r[full], b[full]]
+            self.own[at] = b == 0
+
+    def mean(self, points, value, out=None, d=None):
+        """Media de los vecinos de una fila de cada uno de ``points`` cuya etiqueta es ``value``,
+        sin contarla; y, si se da ``out``, sin contar esa fila, que está a distancia ``d``."""
+        n, sums = self.n[:, points], self.sums[:, points]
+        own = self.own[points]
+        sums[0] -= np.where(own, 0, 1)[:, None] * value
+        sums[1] -= np.where(own, 1, 0)[:, None] * value
+        if out is not None:
+            edge = self.edge[points]
+            tied = self.index.same(d, edge)
+            for g, hit in ((0, (d < edge) & ~tied), (1, tied)):
+                n[g] -= hit
+                sums[g] -= hit[:, None] * self.h[out]
+        first = np.minimum(self.k - n[0], n[1])
+        second = np.minimum(self.k - n[0] - first, n[2])
+        for g, used in ((1, first), (2, second)):
+            sums[g] *= np.divide(used, n[g], out=np.zeros(len(points)), where=n[g] > 0)[:, None]
+        total = (n[0] + first + second)[:, None]
+        return np.divide(sums.sum(axis=0), total, out=np.full(value.shape, np.nan), where=total > 0)
 
 
 class Labels:
     """Lo que vota cada fila de entrenamiento, y lo que votaría si faltara otra."""
 
-    def __init__(self, index, h, kind, own, profile_k, table, should_stop=None, progress=None):
+    def __init__(self, index, h, kind, own, profile_k, near, should_stop=None, progress=None):
         """``h``: etiquetas (filas, columnas): una columna por clase, o el valor de una clase
-        numérica. ``own``: la parte que pone la etiqueta. ``table``: la del propio índice."""
-        self.index, self.h, self.kind = index, h, kind
+        numérica. ``own``: la parte que pone la etiqueta. ``near``: la tabla del propio índice."""
+        self.index, self.h, self.kind, self.near = index, h, kind, near
         self.own = 1. if kind == PLAIN else own
-        self.k = profile_k
-        self.idx, self.dist = table
         self.h_total = index.total(h)
-        self.near = None
-        self.stop = should_stop
+        self.foes = self.hoods = None
         if self.own >= 1:
             self.s = h
         else:
             if kind == GEOMETRIC:
                 self.y = h.argmax(axis=1)
-                self.near = index.by_class(self.y.astype(float), h.shape[1], None, should_stop,
+                self.foes = index.by_class(self.y.astype(float), h.shape[1], None, should_stop,
                                            progress)
-                v = geometric(nearest_to(self.near[index.of_row], self.y))
+                v = geometric(nearest_to(self.foes[index.of_row], self.y))
+                # la primera fila de cada clase que no es la propia, o la segunda: por exceso
+                self.radius = self.foes[:, :, 1].max(axis=1)
             else:
-                v = self._around(index.of_row, h, None)
+                self.hoods = Hoods(index, near, h, profile_k, should_stop)
+                v = self.hoods.mean(index.of_row, h)
+                self.radius = self.hoods.edge
             # quien no tiene a nadie alrededor se queda con su etiqueta
             self.s = np.where(np.isnan(v), h, self.own * h + (1 - self.own) * v)
         self.total = index.total(self.s)
 
-    def _around(self, points, value, out):
-        """Media de los vecinos de una fila de ``points`` cuya etiqueta es ``value``, sin contarla
-        y, si se da ``out``, sin contar tampoco esas filas."""
-        result = np.empty((len(points), self.h.shape[1]))
-        for a in range(0, len(points), CHUNK * 4):
-            check(self.stop)
-            s = slice(a, a + CHUNK * 4)
-            idx = self.idx[points[s]]
-            n, sums = self.index.size[idx], self.h_total[idx]
-            hit = idx == points[s][:, None]
-            n -= hit
-            sums -= hit[..., None] * value[s][:, None, :]
-            if out is not None:
-                hit = idx == self.index.of_row[out[s]][:, None]
-                n -= hit
-                sums -= hit[..., None] * self.h[out[s]][:, None, :]
-            n = np.maximum(n, 0)
-            result[s] = sweep(sums / np.maximum(n, 1)[..., None], self.dist[points[s]], n,
-                              [self.k], UNIFORM)[:, 0]
-        return result
-
-    def radius(self):
-        """Hasta qué distancia de cada punto llegan los vecinos que forman su etiqueta."""
-        if self.kind == GEOMETRIC:
-            # la primera fila de cada clase que no es la propia, o la segunda: por exceso
-            return np.where(np.isfinite(self.near[:, :, 1]), self.near[:, :, 1],
-                            np.inf).max(axis=1)
-        n = self.index.size[self.idx]
-        n = n - (self.idx == np.arange(len(self.idx))[:, None])
-        used = taken(n, self.k) > 0
-        full = n.sum(axis=1) >= self.k
-        return np.where(full, np.where(used, self.dist, 0).max(axis=1), np.inf)
-
-    def without(self, rows, idx, dist):
-        """``(medias, filas)`` de cada sitio de ``idx`` como si las filas ``rows`` no existieran:
-        ni votan ni han influido en lo que votan las demás."""
-        c, n = cells(self.index, self.total, idx, rows, self.s)
-        if self.own >= 1:
-            return c, n
-        near = dist <= self._radius[idx] * (1 + TOL) + 1e-300
-        i, j = np.nonzero(near & (n > 0))
-        if len(i):
-            c[i, j] = self._again(rows[i], idx[i, j], n[i, j], dist[i, j])
-        return c, n
-
-    @property
-    def _radius(self):
-        if not hasattr(self, "_reach"):
-            self._reach = self.radius()
-        return self._reach
+    def without(self, rows, found):
+        """``(medias, distancia, filas)`` de los grupos de vecinos de ``found`` como si las filas
+        ``rows`` no existieran: ni votan ni han influido en lo que votan las demás."""
+        n, sums = cells(self.index, self.total, found, rows, self.s)
+        if self.own < 1:
+            d, near = found.site_dist(), self.radius[found.idx]
+            i = np.flatnonzero((n > 0) & ((d < near) | self.index.same(d, near)))
+            if len(i):
+                sums[i] = n[i, None] * self._again(rows[found.site_query()[i]], found.idx[i], n[i],
+                                                   d[i])
+        return found.pool(n, sums)
 
     def _again(self, rows, points, n, d):
         """Lo que votan de media las ``n`` filas de cada punto si falta la fila de al lado."""
@@ -119,7 +140,7 @@ class Labels:
         if self.kind != GEOMETRIC:
             # la etiqueta de la fila que mira solo se resta en su propio punto, y ahí todo es
             # lineal: vale con restar la media de las que hay
-            v = self._around(points, mean, rows)
+            v = self.hoods.mean(points, mean, rows, d)
         else:
             v = np.zeros(mean.shape)
             y = self.y[rows]
@@ -128,11 +149,11 @@ class Labels:
                 at = np.flatnonzero(part > 1e-12)
                 if not len(at):
                     continue
-                near = self.near[points[at]].copy()
+                near = self.foes[points[at]].copy()
                 near[:, c] = np.c_[near[:, c, 1:], np.full(len(at), np.inf)]     # sin ella misma
                 r, gone = np.arange(len(at)), y[at]
                 first = near[r, gone, 0]
-                out = d[at] <= first * (1 + TOL) + 1e-300
+                out = (d[at] < first) | self.index.same(d[at], first)
                 near[r, gone, 0] = np.where(out, near[r, gone, 1], first)
                 v[at] += part[at, None] * np.nan_to_num(geometric(near[:, :, 0]))
             v[v.sum(axis=1) <= 0] = np.nan
@@ -162,15 +183,13 @@ def leave_one_out(labels, k_max, weights, discrete, should_stop=None, progress=N
     index, h = labels.index, labels.h
     m = len(index)
     ks = np.arange(1, max(min(k_max, m - 1), 1) + 1)
-    first, second = np.empty((m, len(ks)), np.float32), np.empty((m, len(ks)), np.float32)
+    first, second = np.empty((m, len(ks))), np.empty((m, len(ks)))
     rest = (h.sum(axis=0) - h) / max(m - 1, 1)      # si no hay vecinos: la media de las demás
-    step = max(64, min(CHUNK, 60_000_000 // (labels.idx.shape[1] * h.shape[1] * 8)))
+    step = min(CHUNK, labels.near.step(h.shape[1]))
     for a in range(0, m, step):
         check(should_stop)
         rows = np.arange(a, min(a + step, m))
-        p = index.of_row[rows]
-        c, n = labels.without(rows, labels.idx[p], labels.dist[p])
-        out = sweep(c, labels.dist[p], n, ks, weights)
+        out = sweep(*labels.without(rows, labels.near.take(index.of_row[rows])), ks, weights)
         out = np.where(np.isnan(out), rest[rows][:, None, :], out)
         error = out - h[rows][:, None, :]
         first[rows] = (error ** 2).sum(axis=2)
@@ -206,59 +225,66 @@ class XNNModel(Model):
             data = data.transform(self.original_domain)
         return super().data_to_model_domain(data, *args, **kwargs)
 
-    def choose(self, idx, dist):
+    def choose(self, found):
         """El k de cada fila nueva."""
-        near, overall = self.errors
-        n = self.index.size[idx]
-        out = np.empty(len(idx), int)
-        for a in range(0, len(idx), CHUNK):
-            s = slice(a, a + CHUNK)
-            local = sweep(near[idx[s]], dist[s], n[s], [LOCAL], UNIFORM)[:, 0]
-            score = LOCAL * local + GLOBAL * overall
-            low = score.min(axis=1, keepdims=True)
-            out[s] = (score <= low * (1 + 1e-9) + 1e-12).argmax(axis=1) + 1
-        return out
+        each, overall = self.errors
+        n = self.index.size[found.idx]
+        local = sweep(*found.pool(n, each[found.idx] * n[:, None]), [LOCAL], UNIFORM)[:, 0]
+        score = LOCAL * local + GLOBAL * overall
+        low = score.min(axis=1, keepdims=True)
+        return (score <= low * (1 + 1e-9) + 1e-12).argmax(axis=1) + 1
 
-    def look(self, x, should_stop=None):
-        """``(k, resultado)`` de cada fila: las probabilidades de cada clase o el valor."""
+    def look(self, x, should_stop=None, encoded=False):
+        """``(k, resultado, clase)`` de cada fila: las probabilidades de cada clase o el valor.
+        ``encoded``: las filas ya vienen en las coordenadas de ``Space``."""
         most = self.k if self.errors is None else max(len(self.errors[1]), LOCAL)
-        idx, dist = self.index.query(self.index.space.encode(x), most, should_stop)
-        k = np.full(len(idx), self.k) if self.errors is None else self.choose(idx, dist)
-        out = np.empty((len(idx), self.votes.shape[1]))
-        for a in range(0, len(idx), CHUNK * 4):
-            s = slice(a, a + CHUNK * 4)
-            out[s] = sweep(self.votes[idx[s]], dist[s], self.index.size[idx[s]], k[s, None],
-                           self.weights)[:, 0]
-        out = np.where(np.isnan(out), self.prior, out)
-        if self.discrete:
-            out = np.clip(out, 0, 1)
-            out /= out.sum(axis=1, keepdims=True)
-        return k, out, idx
+        x = x if encoded else self.index.space.encode(x)
+        near, of_row = self.index.query(x, most, should_stop)
+        k, best = np.full(len(x), self.k), np.zeros(len(x), int)
+        out = np.empty((len(x), self.votes.shape[1]))
+        step = min(CHUNK, near.step(out.shape[1] if self.errors is None else most))
+        for a in range(0, len(x), step):
+            check(should_stop)
+            s = slice(a, a + step)
+            found = near.take(of_row[s])
+            if self.errors is not None:
+                k[s] = self.choose(found)
+            n = self.index.size[found.idx]
+            p = sweep(*found.pool(n, self.votes[found.idx] * n[:, None]), k[s, None],
+                      self.weights)[:, 0]
+            p = np.where(np.isnan(p), self.prior, p)
+            if self.discrete:
+                p = np.clip(p, 0, 1)
+                p /= p.sum(axis=1, keepdims=True)
+                best[s] = self.decide(p, found)
+            out[s] = p
+        return k, out, best
 
     def predict(self, x):
-        _, out, idx = self.look(x)
-        if not self.discrete:
-            return out[:, 0]
-        return self.decide(out, idx).astype(float), out
+        _, out, best = self.look(x)
+        return (best.astype(float), out) if self.discrete else out[:, 0]
 
     def predict_storage(self, data):
         return self.predict(data.X)
 
-    def decide(self, p, idx):
+    def decide(self, p, found):
         """La clase más probable. Un empate es de la que tenga la fila más cercana; si sigue, de la
         que tenga más filas ahí, y luego de la más frecuente: no depende del orden de las clases."""
         tied = p >= p.max(axis=1, keepdims=True) - 1e-9
         out = p.argmax(axis=1)
         rows = np.flatnonzero(tied.sum(axis=1) > 1)
         if len(rows):
-            n = self.counts[idx[rows]]              # (filas, sitios, clases)
+            found = found.take(rows)
+            size = self.index.size[found.idx]
+            mean, _, n = found.pool(size, self.counts[found.idx])
+            n = mean * n[..., None]                 # (filas, grupos, clases)
             present = n > .5
             first = np.where(present.any(axis=1), present.argmax(axis=1), n.shape[1])
             there = np.take_along_axis(n, np.minimum(first, n.shape[1] - 1)[:, None], axis=1)[:, 0]
             left = tied[rows]
             for key in (-first.astype(float), there, np.broadcast_to(self.prior, left.shape)):
                 v = np.where(left, key, -np.inf)
-                left = v == v.max(axis=1, keepdims=True)
+                left = v >= v.max(axis=1, keepdims=True) - 1e-9
             out[rows] = left.argmax(axis=1)
         return out
 
@@ -336,37 +362,37 @@ class Training:
         if not known.all():
             data = data[known]
         self.y, self.discrete = y[known], var.is_discrete
+        if not self.discrete and np.abs(self.y).max() > HUGE:
+            raise LocalizedError("The values of the target are too large to compute with them.")
         x = dense(data.X)
         self.space = Space(data, learner.metric, learner.scaling)
-        self.index = Index(self.space, self.space.encode(x))
+        self.encoded = self.space.encode(x)
+        self.index = Index(self.space, self.encoded)
         self.h = one_hot(self.y, len(var.values)) if self.discrete else self.y[:, None]
         kind = learner.label
         self.kind = EXTENDED if kind == GEOMETRIC and not self.discrete else kind
-        self.table = self.index.table(
-            max(learner.k if learner.k_mode == FIXED else learner.k_max, learner.profile_k) + 3,
-            should_stop, lambda v: self.progress(.4 * v))
+        most = max(learner.k if learner.k_mode == FIXED else learner.k_max, learner.profile_k) + 3
+        self.table = self.index.table(most, should_stop, lambda v: self.progress(.4 * v))
+        #: con la tabla que hay, hasta qué k se puede llegar
+        self.most = self.index.reaches(most)
         self.labels = Labels(self.index, self.h, self.kind, learner.own, learner.profile_k,
                              self.table, should_stop, lambda v: self.progress(.4 + .2 * v))
         self._curve = None
 
     def curve(self, k_max=None):
+        """La de k, hasta ``k_max`` o hasta donde dé la tabla. Se calcula una vez."""
         if self._curve is None:
             self._curve = leave_one_out(
-                self.labels, min(k_max or self.o.k_max, self._most()), self.o.weights,
+                self.labels, min(k_max or self.o.k_max, self.most), self.o.weights,
                 self.discrete, self.stop, lambda v: self.progress(.6 + .3 * v))
         return self._curve
 
-    def _most(self):
-        """Con la tabla que hay, hasta qué k se puede llegar."""
-        wide, points = self.table[0].shape[1], len(self.index.points)
-        return len(self.index) if wide == points else wide - 2
-
-    def plain_curve(self, k_max=None):
-        """La del kNN normal, con los mismos vecinos."""
+    def plain_curve(self):
+        """La del kNN normal, con los mismos vecinos y los mismos valores de k."""
         if self.kind == PLAIN:
-            return self.curve(k_max)
+            return self.curve()
         labels = Labels(self.index, self.h, PLAIN, 1, 1, self.table)
-        return leave_one_out(labels, min(k_max or self.o.k_max, self._most()), self.o.weights,
+        return leave_one_out(labels, len(self.curve().ks), self.o.weights,
                              self.discrete, self.stop, lambda v: self.progress(.9 + .1 * v))
 
     def model(self):
@@ -384,4 +410,4 @@ class Training:
 
 
 __all__ = ["AUTO", "EXTENDED", "FIXED", "GEOMETRIC", "PLAIN", "ROW", "Training", "XNNLearner",
-           "XNNModel", "first_rows"]
+           "XNNModel"]

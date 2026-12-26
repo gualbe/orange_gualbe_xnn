@@ -173,6 +173,8 @@ class OWRowReliability(XnnWidget):
         self.hand = {}
         if data is not None and self.by_hand and self.by_hand[0] == mark(data):
             self.hand = dict(map(tuple, self.by_hand[1]))
+        self.halt()
+        self.forget_found()
         self.run()
 
     def run(self):
@@ -191,10 +193,16 @@ class OWRowReliability(XnnWidget):
         self._show(r)
 
     def _show(self, r):
+        self._set_found(r)
+        self.commit.now()
+
+    def forget_found(self):
+        self._set_found(None)
+
+    def _set_found(self, r):
         self.found = r
         self._decide()
         self.retranslate_dynamic()
-        self.commit.now()
 
     # -- qué se aparta
 
@@ -222,6 +230,8 @@ class OWRowReliability(XnnWidget):
         self.commit.deferred()
 
     def set_by_hand(self, rows, on):
+        if self.found is None:
+            return
         rule, _ = set_aside(self.found.rel, self.found.study.y, *self.rules())
         for i in map(int, rows):
             if on == rule[i]:

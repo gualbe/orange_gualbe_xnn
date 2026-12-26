@@ -3,14 +3,14 @@
 # Part of orange_gualbe_xnn. See the LICENSE and NOTICE files for details.
 """La tabla de vecinos, la misma para todos los widgets.
 
-**Puntos y filas.** Las filas iguales se juntan en un *punto*, y los puntos se ordenan por sus
-coordenadas: su número no depende del orden de las filas. La tabla dice, para cada punto, cuáles son
-los puntos más cercanos; una fila nunca cuenta como vecina de sí misma, pero sus copias sí.
+**Puntos y filas.** Las filas iguales se juntan en un *punto*. La tabla dice, para cada punto, cuáles
+son los puntos más cercanos; una fila nunca cuenta como vecina de sí misma, pero sus copias sí.
 
-**Empates.** Dos distancias que solo difieren en el redondeo son la misma. Entre puntos a la misma
-distancia va antes el de menor número. Si al final caben menos filas de las que hay en un punto, no
-se elige ninguna: se reparten el sitio (con k = 5, cuatro vecinas y tres copias a la misma distancia,
-cada copia vale 1/3). Así el resultado no depende del orden de las filas.
+**Empates.** Dos distancias que solo difieren en el redondeo son la misma. Los puntos a la misma
+distancia forman un *grupo*, y la tabla los guarda enteros. Si en el último sitio caben menos filas de
+las que tiene su grupo, no se elige ninguna: se lo reparten (con k = 5, cuatro vecinas y tres más a la
+misma distancia, cada una de las tres vale 1/3). Así el resultado no depende del orden de las filas,
+ni del de las columnas, ni del de los valores de las nominales.
 
 **Cálculo.** Exacto. Con pocas variables, un árbol k-d; con más, todas las distancias por bloques,
 repartidos entre hilos, sin guardar nunca la matriz completa.
@@ -32,6 +32,8 @@ from .space import GAP
 TOL = 1e-9
 #: Distancias que calcula cada hilo de una vez (16 MB)
 CELLS = 2_000_000
+#: Vecinos que guarda como mucho una tabla (160 MB). Con más empates que eso, se buscan cada vez
+MOST_SITES = 40_000_000
 WORKERS = max(1, min(8, (os.cpu_count() or 2) // 2))
 #: El árbol gana hasta unas 8 columnas (medido con 20.000 filas)
 TREE_COLUMNS, TREE_POINTS = 8, 3000
@@ -39,21 +41,158 @@ TREE_COLUMNS, TREE_POINTS = 8, 3000
 
 # -- búsqueda --------------------------------------------------------------------------
 
+def _ties(rows, d, floor):
+    """Dónde empieza cada grupo de empatados, con ``rows`` y ``d`` ya ordenados."""
+    jump = np.empty(len(d), bool)
+    jump[:1] = True
+    jump[1:] = (rows[1:] != rows[:-1]) | (d[1:] - d[:-1] > TOL * d[1:] + floor)
+    return jump
+
+
+def _runs(start, length):
+    """Los números ``start[i], start[i] + 1, …`` (``length[i]`` de ellos), seguidos."""
+    after = np.cumsum(length)
+    out = np.arange(after[-1] if len(after) else 0)
+    return out + np.repeat(start - (after - length), length)
+
+
+class Near:
+    """Los puntos más cercanos a cada consulta, por grupos de empatados y siempre enteros.
+
+    Los de la consulta q son ``idx[at[q]:at[q + 1]]``; sus grupos, del ``first[q]`` al
+    ``first[q + 1]``; el grupo g empieza en ``cut[g]`` y está a distancia ``dist[g]``."""
+
+    def __init__(self, at, idx, first, cut, dist):
+        self.at, self.idx, self.first, self.cut, self.dist = at, idx, first, cut, dist
+
+    @classmethod
+    def sort(cls, rows, cols, d, count, floor):
+        """De unas candidatas ``(consulta, punto, distancia)`` sueltas."""
+        order = np.lexsort((d, rows))
+        rows, cols, d = rows[order], cols[order], d[order]
+        cut = np.flatnonzero(_ties(rows, d, floor))
+        # la distancia, la primera del grupo: que no baje al pasar de un vecino a otro
+        dist = d[cut]
+        steps = np.arange(count + 1)
+        return cls(np.searchsorted(rows, steps), cols.astype(np.int32),
+                   np.searchsorted(rows[cut], steps), np.append(cut, len(rows)),
+                   np.where(dist <= floor, 0, dist))
+
+    @classmethod
+    def join(cls, parts):
+        if len(parts) == 1:
+            return parts[0]
+        out = []
+        for name, to in (("at", "idx"), ("first", "dist")):
+            size = np.cumsum([0] + [len(getattr(p, to)) for p in parts])
+            out.append(np.concatenate([getattr(p, name)[:-1] + n for p, n in zip(parts, size)]
+                                      + [size[-1:]]))
+        size = np.cumsum([0] + [len(p.idx) for p in parts])
+        cut = np.concatenate([p.cut[:-1] + n for p, n in zip(parts, size)] + [size[-1:]])
+        return cls(out[0], np.concatenate([p.idx for p in parts]), out[1], cut,
+                   np.concatenate([p.dist for p in parts]))
+
+    def __len__(self):
+        return len(self.at) - 1
+
+    @property
+    def nbytes(self):
+        return sum(a.nbytes for a in (self.at, self.idx, self.first, self.cut, self.dist))
+
+    def take(self, q):
+        """Solo esas consultas, en ese orden (se pueden repetir)."""
+        sites, groups = np.diff(self.at)[q], np.diff(self.first)[q]
+        g = _runs(self.first[q], groups)
+        size = np.diff(self.cut)[g]
+        return Near(np.append(0, np.cumsum(sites)), self.idx[_runs(self.at[q], sites)],
+                    np.append(0, np.cumsum(groups)), np.append(0, np.cumsum(size)), self.dist[g])
+
+    def step(self, columns=1):
+        """Cuántas consultas conviene mirar de una vez."""
+        most = 1_500_000 // max(columns, 1) * max(len(self), 1) // max(len(self.idx), 1)
+        return int(min(max(most, 64), 4096))
+
+    # -- de quién es cada cosa
+
+    def site_query(self):
+        return np.repeat(np.arange(len(self)), np.diff(self.at))
+
+    def site_dist(self):
+        return np.repeat(self.dist, np.diff(self.cut))
+
+    def pool(self, n, sums):
+        """Junta los sitios en grupos: ``(medias, distancia, filas)`` de cada consulta, en tablas
+        (consultas, grupos[, columnas]) con ceros e infinitos donde no hay más grupos.
+
+        ``n`` y ``sums``: filas de cada sitio y suma de sus valores."""
+        groups = np.diff(self.first)
+        most = int(groups.max(initial=1))
+        where = np.repeat(np.arange(len(self)), groups), _runs(np.zeros(len(self), int), groups)
+        dist = np.full((len(self), most), np.inf)
+        dist[where] = self.dist
+        count = np.zeros(dist.shape)
+        count[where] = np.add.reduceat(n, self.cut[:-1]) if len(n) else 0
+        mean = np.zeros(dist.shape + sums.shape[1:])
+        if len(n):
+            mean[where] = np.add.reduceat(sums, self.cut[:-1], axis=0)
+            mean /= np.where(count > 0, count, 1)[..., None]
+        return mean, dist, count
+
+
+class Lazy:
+    """Como ``Near``, pero busca cada vez lo que se le pide: con tantos empates no cabría."""
+    nbytes = 0
+
+    def __init__(self, find, queries):
+        self.find, self.queries = find, queries
+
+    def __len__(self):
+        return len(self.queries)
+
+    def take(self, q):
+        return self.find(self.queries[q], None)
+
+    def step(self, columns=1):
+        return 256
+
+
+class Both:
+    """Una tabla detrás de otra."""
+
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+
+    def __len__(self):
+        return len(self.a) + len(self.b)
+
+    def take(self, q):
+        late = q >= len(self.a)
+        if not late.any():
+            return self.a.take(q)
+        if late.all():
+            return self.b.take(q - len(self.a))
+        both = Near.join([self.a.take(q[~late]), self.b.take(q[late] - len(self.a))])
+        where = np.empty(len(q), int)
+        where[np.r_[np.flatnonzero(~late), np.flatnonzero(late)]] = np.arange(len(q))
+        return both.take(where)
+
+    def step(self, columns=1):
+        return min(self.a.step(columns), self.b.step(columns))
+
+
 def _pick(rows, cols, d, count, k, floor):
     """De unas candidatas ``(fila, punto, distancia)``, las ``k`` primeras de cada una de las
     ``count`` filas, por distancia y, si empatan, por número de punto."""
     order = np.lexsort((d, rows))
     rows, cols, d = rows[order], cols[order], d[order]
-    jump = np.empty(len(d), bool)
-    jump[:1] = True
-    jump[1:] = (rows[1:] != rows[:-1]) | (d[1:] - d[:-1] > TOL * d[1:] + floor)
+    jump = _ties(rows, d, floor)
     tie = np.cumsum(jump)
     order = np.lexsort((cols, tie))         # ``tie`` ya crece con la fila
-    # la distancia, la primera del empate: que no baje al pasar de un vecino a otro
     cols, d = cols[order], d[jump][tie - 1]
     start = np.searchsorted(rows, np.arange(count))
     at = start[:, None] + np.arange(k)
-    return cols[at].astype(np.int32), d[at]
+    d = d[at]
+    return cols[at].astype(np.int32), np.where(d <= floor, 0, d)
 
 
 class _Dense:
@@ -92,7 +231,8 @@ class _Dense:
         # sin ninguna variable en común no se sabe: lo más lejos posible
         return np.where(known > 0, d / np.maximum(known, 1), 1.) * len(partial)
 
-    def nearest(self, q, k, floor):
+    def candidates(self, q, k, floor):
+        """``(consulta, punto, distancia)`` de los ``k`` primeros y de los que empatan con el último."""
         d = self.distances(q)
         n = d.shape[1]
         if k < n:
@@ -100,40 +240,81 @@ class _Dense:
             rows, cols = np.nonzero(d <= (kth * (1 + TOL) + floor)[:, None])
         else:
             rows, cols = np.indices(d.shape).reshape(2, -1)
-        return _pick(rows, cols, d[rows, cols], len(q), k, floor)
+        return rows, cols, d[rows, cols]
 
 
-def search(space, points, queries, k, should_stop=None, progress=None):
-    """Los ``k`` puntos más cercanos a cada consulta: ``(índices, distancias)``, de más cerca a
-    más lejos. Hay que pedir como mucho ``len(points)``."""
-    k = min(k, len(points))
-    n = len(queries)
-    idx, dist = np.empty((n, k), np.int32), np.empty((n, k))
-    if not n:
-        return idx, dist
-    size = np.abs(np.where(points == GAP, 0, points)).max(initial=0)
-    floor = 2e-14 * (size + space.offset)           # el redondeo de las coordenadas
-    brute = _Dense(space, points)
-    todo = np.arange(n)
+def rounding(space, points):
+    """Lo que se puede equivocar una distancia por el redondeo de las coordenadas."""
+    return 2e-14 * (np.abs(np.where(points == GAP, 0, points)).max(initial=0) + space.offset)
+
+
+def _find(space, points, queries, k, keep, should_stop, progress):
+    """Da a ``keep(consultas, fila, punto, distancia)`` las candidatas de cada bloque de consultas:
+    al menos las ``k`` primeras, y todas las que empatan con la última."""
+    floor, brute = rounding(space, points), _Dense(space, points)
+    todo = np.arange(len(queries))
     if (points.shape[1] <= TREE_COLUMNS and len(points) > TREE_POINTS and k <= len(points) // 20
             and not (points == GAP).any() and not (queries == GAP).any()):
-        todo = _by_tree(space, points, queries, k, floor, idx, dist, should_stop, progress)
+        todo = _by_tree(space, points, queries, k, floor, keep, should_stop, progress)
     step = max(1, CELLS // len(points))
     blocks = [todo[i:i + step] for i in range(0, len(todo), step)]
 
     def work(rows):
-        idx[rows], dist[rows] = brute.nearest(queries[rows], k, floor)
+        keep(rows, *brute.candidates(queries[rows], k, floor))
 
     if len(blocks) == 1:
         check(should_stop)
         work(blocks[0])
     elif blocks:
         _spread(work, blocks, should_stop, progress)
-    return idx, dist
 
 
-def _by_tree(space, points, queries, k, floor, idx, dist, should_stop, progress):
-    """Rellena lo que el árbol asegura; devuelve las consultas que quedan, con más empates de los
+def search(space, points, queries, k, should_stop=None, progress=None):
+    """Los ``k`` puntos más cercanos a cada consulta: ``(índices, distancias)``, de más cerca a
+    más lejos; a igual distancia, antes el de menor número."""
+    k = min(k, len(points))
+    idx, dist = np.empty((len(queries), k), np.int32), np.empty((len(queries), k))
+    floor = rounding(space, points)
+
+    def keep(which, rows, cols, d):
+        idx[which], dist[which] = _pick(rows, cols, d, len(which), k, floor)
+    _find(space, points, queries, k, keep, should_stop, progress)
+    return idx, space.finish(dist)
+
+
+class _TooMany(Exception):
+    pass
+
+
+def near(space, points, queries, k, should_stop=None, progress=None, most=MOST_SITES):
+    """Lo mismo, pero con todos los que empatan en el último sitio."""
+    k = min(k, len(points))
+    floor, parts, total = rounding(space, points), [], [0]
+
+    def keep(which, rows, cols, d):
+        total[0] += len(d)
+        if most is not None and total[0] > most:
+            raise _TooMany
+        parts.append((which, Near.sort(rows, cols, d, len(which), floor)))
+    try:
+        _find(space, points, queries, k, keep, should_stop, progress)
+    except _TooMany:
+        return Lazy(lambda q, m: near(space, points, q, k, should_stop, None, m), queries)
+    if not parts:
+        zero = np.zeros(1, int)
+        return Near(zero, np.zeros(0, np.int32), zero, zero, np.zeros(0))
+    out = Near.join([p for _, p in parts])
+    order = np.concatenate([w for w, _ in parts])
+    if (np.diff(order) < 0).any():
+        where = np.empty(len(order), int)
+        where[order] = np.arange(len(order))
+        out = out.take(where)
+    out.dist = space.finish(out.dist)
+    return out
+
+
+def _by_tree(space, points, queries, k, floor, keep, should_stop, progress):
+    """Encuentra lo que el árbol asegura; devuelve las consultas que quedan, con más empates de los
     que caben en lo que se le pide."""
     tree, left, more = cKDTree(points), [], min(k + 8, len(points))
     p = 2 if space.kernel == "l2" else 1
@@ -144,10 +325,10 @@ def _by_tree(space, points, queries, k, floor, idx, dist, should_stop, progress)
         d, i = d.reshape(len(rows), -1), i.reshape(len(rows), -1)
         sure = d[:, -1] > d[:, k - 1] * (1 + 2 * TOL) + 2 * floor
         left.append(rows[~sure])
-        m = int(sure.sum())
-        if m:
-            idx[rows[sure]], dist[rows[sure]] = _pick(
-                np.repeat(np.arange(m), more), i[sure].ravel(), d[sure].ravel(), m, k, floor)
+        if sure.any():
+            d, i = d[sure], i[sure]
+            q, j = np.nonzero(d <= (d[:, k - 1] * (1 + TOL) + floor)[:, None])
+            keep(rows[sure], q, i[q, j], d[q, j])
         if progress is not None:
             progress(rows[-1] / len(queries))
     return np.concatenate(left)
@@ -203,7 +384,7 @@ class Cache:
                 check(should_stop)
         try:
             value = make()
-            size = sum(a.nbytes for a in value)
+            size = value.nbytes if hasattr(value, "nbytes") else sum(a.nbytes for a in value)
             with self.lock:
                 if size <= self.most:
                     self.items[key] = value, size
@@ -248,9 +429,16 @@ class Index:
         self.points, self.of_row = _unique_rows(x)
         self.size = np.bincount(self.of_row, minlength=len(self.points)).astype(float)
         self.key = fingerprint(space, self.points)
+        #: distancias que son la misma aunque no lo parezcan
+        self.floor = rounding(space, self.points)
 
     def __len__(self):
         return len(self.of_row)
+
+    def same(self, a, b):
+        """Si dos distancias son la misma."""
+        with np.errstate(invalid="ignore"):
+            return np.abs(a - b) <= 4 * TOL * np.maximum(a, b) + self.floor
 
     def total(self, values):
         """Suma de ``values`` (filas, columnas) en cada punto."""
@@ -271,18 +459,22 @@ class Index:
         k = self._bucket(k)
         return CACHE.get(
             (self.key, "self", k),
-            lambda: search(self.space, self.points, self.points, k, should_stop, progress),
+            lambda: near(self.space, self.points, self.points, k, should_stop, progress),
             should_stop)
 
     def query(self, x, k, should_stop=None, progress=None):
-        """Lo mismo para filas nuevas ya codificadas: ``(índices, distancias)``, una por fila."""
+        """Lo mismo para filas nuevas ya codificadas: la tabla y qué consulta es cada fila."""
         k = self._bucket(k)
         points, of_row = _unique_rows(x)
-        idx, dist = CACHE.get(
+        return CACHE.get(
             (self.key, fingerprint(self.space, points), k),
-            lambda: search(self.space, self.points, points, k, should_stop, progress),
-            should_stop)
-        return idx[of_row], dist[of_row]
+            lambda: near(self.space, self.points, points, k, should_stop, progress),
+            should_stop), of_row
+
+    def reaches(self, k):
+        """Hasta qué k se puede llegar con una tabla de ``k`` puntos, quitando dos filas."""
+        k = self._bucket(k)
+        return len(self) if k == len(self.points) else k - 2
 
     def by_class(self, y, classes, x=None, should_stop=None, progress=None):
         """Distancia de cada punto a las 3 filas más cercanas de cada clase, contando las que haya
@@ -326,7 +518,7 @@ UNIFORM, DISTANCE = WEIGHTS = ("uniform", "distance")
 
 
 def kernel(d, n, weights):
-    """Peso de cada vecino: 1, o 1/distancia. Si hay alguno a distancia 0, solo cuentan esos."""
+    """Peso de cada vecino: 1, o 1/distancia, la que se enseña. Si hay alguno a distancia 0, solo cuentan esos."""
     if weights == UNIFORM:
         return np.ones_like(d)
     if weights != DISTANCE:
@@ -376,5 +568,5 @@ def sweep(cells, d, n, ks, weights):
     return out
 
 
-__all__ = ["CACHE", "Cancelled", "DISTANCE", "Index", "UNIFORM", "WEIGHTS", "first_rows", "kernel",
-           "search", "share", "sweep", "taken"]
+__all__ = ["Both", "CACHE", "Cancelled", "DISTANCE", "Index", "Near", "UNIFORM", "WEIGHTS",
+           "first_rows", "kernel", "near", "rounding", "search", "share", "sweep", "taken"]

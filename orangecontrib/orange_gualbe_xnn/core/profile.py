@@ -21,7 +21,7 @@ influence on learning classifiers from imbalanced data. J. Intell. Inf. Syst. 46
 import numpy as np
 
 from ..i18n import LocalizedError
-from .neighbors import _Dense, UNIFORM, Index, share, sweep
+from .neighbors import _Dense, UNIFORM, Both, Index, share, sweep
 from .space import EUCLIDEAN, STD, Space, dense
 
 NEIGHBORS, GEOMETRIC, BLENDED = FORMS = ("neighbors", "geometric", "blended")
@@ -90,17 +90,18 @@ def nearest_to(near3, own):
 
 # -- medias sin la propia fila -----------------------------------------------------------
 
-def cells(index, total, idx, row, values):
-    """``(medias, filas)`` de cada sitio de ``idx``, quitando la fila ``row`` (−1: ninguna).
+def cells(index, total, found, row, values):
+    """``(filas, sumas)`` de cada sitio de ``found``, quitando la fila ``row`` de cada consulta (−1:
+    ninguna).
 
     ``total``: ``index.total(values)``."""
-    n, sums = index.size[idx], total[idx]
+    n, sums = index.size[found.idx], total[found.idx]
+    row = row[found.site_query()]
     mine = np.flatnonzero(row >= 0)
-    if len(mine):
-        hit = idx[mine] == index.of_row[row[mine]][:, None]
-        n[mine] -= hit
-        sums[mine] -= hit[..., None] * values[row[mine]][:, None, :]
-    return sums / np.maximum(n, 1)[..., None], n
+    mine = mine[index.of_row[row[mine]] == found.idx[mine]]
+    n[mine] -= 1
+    sums[mine] -= values[row[mine]]
+    return n, sums
 
 
 def one_hot(y, classes):
@@ -116,8 +117,6 @@ class Study:
     Las filas con clase son el entrenamiento; las que no la tienen se miran como nuevas. Sin clase
     (o con ``use_class=False``), todas son del entrenamiento.
     """
-
-    CHUNK = 4096
 
     def __init__(self, table, k, metric=EUCLIDEAN, scaling=STD, use_class=True, should_stop=None,
                  progress=None, new=None):
@@ -140,15 +139,15 @@ class Study:
         #: fila del índice de cada fila de la tabla, o −1 si es nueva
         self.row = np.full(len(table), -1)
         self.row[self.trained] = np.arange(len(self.trained))
-        idx, dist = self.index.table(k + 2, should_stop, progress)
-        self.idx = np.empty((len(table), idx.shape[1]), np.int32)
-        self.dist = np.empty(self.idx.shape)
-        self.idx[self.trained] = idx[self.index.of_row]
-        self.dist[self.trained] = dist[self.index.of_row]
+        self.near = self.index.table(k + 2, should_stop, progress)
+        #: qué consulta de ``near`` es cada fila
+        self.at = np.empty(len(table), int)
+        self.at[self.trained] = self.index.of_row
         new = self.new = np.flatnonzero(self.row < 0)
         if len(new):
-            i, d = self.index.query(self.x[new], idx.shape[1], should_stop)
-            self.idx[new], self.dist[new] = i[:, :idx.shape[1]], d[:, :idx.shape[1]]
+            late, of_row = self.index.query(self.x[new], k + 2, should_stop)
+            self.at[new] = len(self.near) + of_row
+            self.near = Both(self.near, late)
         self.h = one_hot(self.y[self.trained], self.classes) if self.discrete else None
 
     def __len__(self):
@@ -158,10 +157,12 @@ class Study:
         """La media de ``values`` (una fila por fila del índice) en los k vecinos de cada fila."""
         total = self.index.total(values)
         out = np.empty((len(self), values.shape[1]))
-        for a in range(0, len(self), self.CHUNK):
-            s = slice(a, a + self.CHUNK)
-            c, n = cells(self.index, total, self.idx[s], self.row[s], values)
-            out[s] = sweep(c, self.dist[s], n, [k], weights)[:, 0]
+        step = self.near.step(values.shape[1])
+        for a in range(0, len(self), step):
+            s = slice(a, a + step)
+            found = self.near.take(self.at[s])
+            mean, d, n = found.pool(*cells(self.index, total, found, self.row[s], values))
+            out[s] = sweep(mean, d, n, [k], weights)[:, 0]
         return out
 
     def neighbors(self, k, weights=UNIFORM, h=None):
@@ -232,31 +233,37 @@ class Study:
 
     def reach(self, k):
         """Lo lejos que está el vecino número ``k`` de cada fila: lo apartada que vive."""
-        n = self.index.size[self.idx]
-        ok = np.flatnonzero(self.row >= 0)
-        n[ok] -= self.idx[ok] == self.index.of_row[self.row[ok]][:, None]
-        enough = np.cumsum(n, axis=1) >= min(k, len(self.index) - 1)
-        at = np.where(enough.any(axis=1), enough.argmax(axis=1), n.shape[1] - 1)
-        return self.space.finish(self.dist[np.arange(len(self)), at])
+        out, one = np.empty(len(self)), np.zeros((len(self.index.points), 1))
+        step = self.near.step()
+        for a in range(0, len(self), step):
+            s = slice(a, a + step)
+            found = self.near.take(self.at[s])
+            _, d, n = found.pool(*cells(self.index, one, found, self.row[s], one[self.index.of_row]))
+            enough = np.cumsum(n, axis=1) >= min(k, len(self.index) - 1)
+            at = np.where(enough.any(axis=1), enough.argmax(axis=1), (n > 0).sum(axis=1) - 1)
+            out[s] = d[np.arange(len(d)), at]
+        return out
 
     def hood(self, i, k, weights=UNIFORM):
         """Los vecinos de la fila ``i``, uno por uno: ``(filas de la tabla, distancia, voto)``.
 
-        Si varias copias empatan en el último sitio salen todas, con el voto repartido."""
-        n = self.index.size[self.idx[i:i + 1]].copy()
-        if self.row[i] >= 0:
-            n -= self.idx[i:i + 1] == self.index.of_row[self.row[i]]
-        votes = share(self.dist[i:i + 1], n, k, weights)[0]
+        Los que empatan en el último sitio salen todos, con el voto repartido."""
+        found = self.near.take(self.at[i:i + 1])
+        zero = np.zeros((len(self.index.points), 1))
+        _, d, n = found.pool(*cells(self.index, zero, found, self.row[i:i + 1],
+                                    zero[self.index.of_row]))
+        votes = share(d, n, k, weights)[0]
+        d, n = d[0], n[0]
         rows, dist, vote = [], [], []
         # con pesos, los que están más lejos que uno idéntico son vecinos aunque no voten
-        inside = np.flatnonzero((np.cumsum(n[0]) - n[0] < k) & (n[0] > 0))
-        for j in inside:
-            here = np.flatnonzero(self.index.of_row == self.idx[i, j])
+        for g in np.flatnonzero((np.cumsum(n) - n < k) & (n > 0)):
+            points = found.idx[found.cut[g]:found.cut[g + 1]]
+            here = np.flatnonzero(np.isin(self.index.of_row, points))
             here = here[here != self.row[i]]
             rows.extend(self.trained[here])
-            dist.extend([self.dist[i, j]] * len(here))
-            vote.extend([votes[j] / len(here)] * len(here))
-        return np.array(rows, int), self.space.finish(np.array(dist, float)), np.array(vote, float)
+            dist.extend([d[g]] * len(here))
+            vote.extend([votes[g] / len(here)] * len(here))
+        return np.array(rows, int), np.array(dist, float), np.array(vote, float)
 
 
 def margins(p, y):

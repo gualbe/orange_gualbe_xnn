@@ -6,6 +6,7 @@ from _util import check, fin, grupos, parecido, tabla
 from _qt import abre, cierra, espera, eventos, mensajes
 
 import pickle
+import sys
 
 import numpy as np
 from AnyQt.QtCore import Qt
@@ -219,5 +220,72 @@ w.set_data(tabla(*grupos(20000, 40, 5), list("abcde")))
 w.handleNewSignals()
 w.stopped()
 check(w.task is None and w.found is None and "Stopped" in " ".join(mensajes(w)), "se puede parar")
+cierra(w)
+
+# -- lo que se corrigió tras la primera revisión
+def entra(w, t):
+    w.set_data(t)
+    if hasattr(w, "handleNewSignals"):
+        w.handleNewSignals()
+
+
+def con(cls, t, ajustes=None):
+    w, _ = abre(cls, ajustes)
+    entra(w, t)
+    return w
+
+
+for modo in ("auto", "row"):
+    w = con(OWXNN, Table("heart_disease"), dict(k_mode=modo, k_value=50))
+    espera(w)
+    r = w.found
+    check(r is not None and len(r.ks) == 30 and len(r.plain["second"]) == 30,
+          "XNN con k %s, aunque el fijo guardado sea 50" % modo)
+    cierra(w)
+errores, antes = [], sys.excepthook
+sys.excepthook = lambda *a: errores.append(a[1])
+for cls in (OWClassSpace, OWNeighborhoodExplorer, OWRowReliability, OWXNN):
+    for uno, otro in (("heart_disease", "zoo"), ("zoo", "heart_disease")):
+        w = con(cls, Table(uno))
+        espera(w)
+        w.show()
+        entra(w, Table(otro))
+        check(w.task is not None and w.found is None, "%s: al llegar %s olvida lo de %s" % (cls.name, otro, uno))
+        w.grab()
+        if cls is OWNeighborhoodExplorer:
+            w.next_.click()
+            w.go(3)
+        if cls is OWRowReliability:
+            w.turn_chosen()
+            w.set_by_hand([200], True)
+            check(w.by_hand is None, "   y no guarda marcas a medias")
+        if cls is OWClassSpace:
+            w._picked(np.array([200]), None)
+            check(w.chosen is None, "   ni filas elegidas a medias")
+        w.grab()
+        espera(w)
+        check(w.found is not None, "   y acaba con lo nuevo")
+        cierra(w)
+sys.excepthook = antes
+check(not errores, "sin errores al pintar mientras calcula %s" % errores[:1])
+x = np.random.default_rng(0).normal(size=(60, 3))
+for grande in (1e20, 1e200):
+    w = con(OWXNN, tabla(x, (x[:, 0] > 0) * grande))
+    espera(w)
+    check((w.found is not None) == (grande == 1e20) and w.Error.failure.is_shown() == (grande == 1e200),
+          "XNN con un objetivo de %g: %s" % (grande, "lo calcula" if grande == 1e20 else "lo dice"))
+    cierra(w)
+w = con(OWNeighborhoodExplorer, tabla(x * [1e200, 1, 1], (x[:, 0] > 0), ["a", "b"]))
+espera(w)
+check(np.isfinite(w.found.reach).all() and len(w.found.study.space.names) == 3, "variables de 1e200: cuentan como las demás")
+cierra(w)
+w = con(OWNeighborhoodExplorer, Table("titanic"))
+espera(w)
+dicho = " ".join(w.verdict_lines())
+check("174 rows are identical to it: 32" in dicho and "All its neighbors are identical" in dicho, "filas idénticas: " + dicho)
+cierra(w)
+w = con(OWXNN, Table("titanic"))
+espera(w)
+check("about as good" in w.verdict_text(), "una diferencia de menos del 1 % no es una diferencia")
 cierra(w)
 fin()

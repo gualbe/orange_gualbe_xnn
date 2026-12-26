@@ -229,6 +229,11 @@ class XnnWidget(OWWidget, ReleasingConcurrentMixin, I18nMixin, openclass=True):
     def failed(self):
         pass
 
+    def forget_found(self):
+        """Al llegar datos nuevos: deja de enseñar el resultado de los anteriores, que ya no casa con
+        ellos. No envía nada: las salidas cambian cuando acaba el cálculo."""
+        raise NotImplementedError
+
     def changeEvent(self, event):
         """Al cambiar de tema claro a oscuro se rehace lo que lleva los colores puestos."""
         super().changeEvent(event)

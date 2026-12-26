@@ -102,6 +102,9 @@ class Space:
             q1, centre, q3 = np.percentile(v, (25, 50, 75))
             # con más de la mitad de los valores iguales no hay recorrido: desviación típica
             return centre, q3 - q1 if q3 > q1 else v.std()
+        big = max(abs(low), abs(high))
+        if big > 1e100:                     # sin que se desborden los cuadrados
+            return (v / big).mean() * big, (v / big).std() * big
         return v.mean(), v.std()
 
     def encode(self, x):

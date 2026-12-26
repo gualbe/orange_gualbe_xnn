@@ -29,7 +29,9 @@ Class Space
      class a part proportional to 1/d. It is the idea of the original article [XNN]_: with two classes it
      is its same point, with the distances taken as proportions.
 
-   **The nearer, the more it counts** weighs each neighbor by the inverse of its distance.
+   **The nearer, the more it counts** weighs each neighbor by the inverse of its distance (with
+   *Cosine*, 1 − cosine). Rows that are tied for the last place share it, so the result does not depend on the order
+   of the table.
 
    **How to read it.** The color is the class of the row. The shape is its type [NS]_, by the share of its
    *k* neighbors that is of its class: safe (more than 70 %), borderline (more than 30 % and up to 70 %),
@@ -96,7 +98,9 @@ Class Space
      clase una parte proporcional a 1/d. Es la idea del artículo original [XNNe]_: con dos clases es su mismo
      punto, con las distancias tomadas en proporción.
 
-   **Cuanto más cerca, más cuenta** pesa cada vecino por el inverso de su distancia.
+   **Cuanto más cerca, más cuenta** pesa cada vecino por el inverso de su distancia (con *Coseno*,
+   1 − coseno). Las filas que empatan en el último sitio se lo reparten, así que el resultado no depende del orden de
+   la tabla.
 
    **Cómo se lee.** El color es la clase de la fila. La forma es su tipo [NSe]_, según la parte de sus *k*
    vecinos que es de su clase: segura (más del 70 %), de frontera (más del 30 % y hasta el 70 %), rara (más

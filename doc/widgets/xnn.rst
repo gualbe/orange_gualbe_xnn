@@ -41,16 +41,16 @@ XNN
    ==== ============== ============== ============== ============== ================
    k    Accuracy kNN   Accuracy XNN   AUC kNN        AUC XNN        XNN has more AUC
    ==== ============== ============== ============== ============== ================
-   3    87.5 %         87.6 %         0.875          0.889          13 of 15 (p=0.001)
-   5    87.7 %         87.2 %         0.887          0.893          12 of 15 (p=0.009)
-   10   87.6 %         86.6 %         0.891          0.896          8 of 15 (p=0.36)
-   20   86.2 %         84.7 %         0.892          0.896          5 of 15 (p=0.55)
+   3    87.7 %         87.7 %         0.877          0.892          13 of 15 (p=0.001)
+   5    87.8 %         87.3 %         0.889          0.894          12 of 15 (p=0.009)
+   10   87.7 %         86.7 %         0.893          0.898          7 of 15 (p=0.43)
+   20   86.2 %         84.8 %         0.893          0.897          5 of 15 (p=0.47)
    ==== ============== ============== ============== ============== ================
 
    That is: **with few neighbors its probabilities order the rows better; it does not get more rows right, and
-   with many neighbors it gets fewer.** Letting it choose k does not change this (87.7 % against 88.0 % of
+   with many neighbors it gets fewer.** Letting it choose k does not change this (87.8 % against 88.2 % of
    ordinary kNN), nor did one k per row improve on one for all. The third option gives the best AUC with few
-   neighbors (0.902 with k = 3) but worse probabilities: they are too cautious. Use Test and Score to see what
+   neighbors (0.904 with k = 3) but worse probabilities: they are too cautious. Use Test and Score to see what
    happens with your data.
 
    Distances, scales and gaps are learned from the training rows and applied to the new ones in the same way.
@@ -100,15 +100,15 @@ XNN
    ==== ============== ============== ============== ============== ================
    k    Acierto kNN    Acierto XNN    AUC kNN        AUC XNN        XNN tiene más AUC
    ==== ============== ============== ============== ============== ================
-   3    87,5 %         87,6 %         0,875          0,889          13 de 15 (p=0,001)
-   5    87,7 %         87,2 %         0,887          0,893          12 de 15 (p=0,009)
-   10   87,6 %         86,6 %         0,891          0,896          8 de 15 (p=0,36)
-   20   86,2 %         84,7 %         0,892          0,896          5 de 15 (p=0,55)
+   3    87,7 %         87,7 %         0,877          0,892          13 de 15 (p=0,001)
+   5    87,8 %         87,3 %         0,889          0,894          12 de 15 (p=0,009)
+   10   87,7 %         86,7 %         0,893          0,898          7 de 15 (p=0,43)
+   20   86,2 %         84,8 %         0,893          0,897          5 de 15 (p=0,47)
    ==== ============== ============== ============== ============== ================
 
    Es decir: **con pocos vecinos, sus probabilidades ordenan mejor las filas; no acierta más, y con muchos
-   vecinos acierta menos.** Dejarle elegir k no cambia esto (87,7 % frente al 88,0 % del kNN normal), y un k por
-   fila tampoco mejoró a uno para todas. La tercera opción da el mejor AUC con pocos vecinos (0,902 con k = 3)
+   vecinos acierta menos.** Dejarle elegir k no cambia esto (87,8 % frente al 88,2 % del kNN normal), y un k por
+   fila tampoco mejoró a uno para todas. La tercera opción da el mejor AUC con pocos vecinos (0,904 con k = 3)
    pero peores probabilidades: se queda corta de seguridad. Usa Test and Score para ver qué pasa con tus datos.
 
    La distancia, las escalas y los huecos se aprenden de las filas de entrenamiento y se aplican igual a las

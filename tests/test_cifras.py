@@ -57,6 +57,6 @@ for lengua, pagina in enumerate(paginas["rowreliability"]):
             100 * media([c["%s|%s|%s" % (ruido, regla, modelo)] for c in r.values()])
             for regla in ("nada", "erróneas")) for modelo in ("kNN", "árbol", "bosque", "logística")))
     filas += ["%.0f %%" % (100 * media([c["busca|0.05"][i] for c in r.values()])) for i in (0, 1)]
-    filas.append("%.0f %%" % (100 * media([c["busca|0"][2] for c in r.values()])))
+    filas.append("%.1f %%" % (100 * media([c["busca|0"][2] for c in r.values()])))
     esta(filas, pagina, lengua == 1)
 fin()

@@ -19,7 +19,7 @@ category, with their interface and help in English and Spanish.
 | **Row Reliability** | Safe, borderline, rare and outlying rows, and labels that look wrong, in a table to review them. You decide what to set aside; its Preprocessor only cleans the training rows. |
 
 **What to expect.** Compared with ordinary kNN in 15 data sets, XNN orders the rows better when there are few
-neighbors (with 3, AUC 0.889 against 0.875, better in 13 of 15), but it does not get more rows right, and with many
+neighbors (with 3, AUC 0.892 against 0.877, better in 13 of 15), but it does not get more rows right, and with many
 neighbors it gets fewer. Every widget shows its reference and says so when there is no improvement.
 
 It needs nothing but Orange. Tested on macOS with Orange 3.40 and 3.41; not yet on Windows or Linux. To start, open
@@ -60,7 +60,7 @@ No necesita nada más que Orange. Se ha probado en macOS con Orange 3.40 y 3.41;
 ### Qué esperar
 
 Comparado con el kNN normal en 15 conjuntos de datos, XNN ordena mejor las filas cuando hay pocos vecinos (con 3, AUC
-0,889 frente a 0,875, mejor en 13 de 15), pero no acierta más, y con muchos vecinos acierta menos. Cada widget enseña su
+0,892 frente a 0,877, mejor en 13 de 15), pero no acierta más, y con muchos vecinos acierta menos. Cada widget enseña su
 referencia y dice cuándo no hay mejora.
 
 ### El método

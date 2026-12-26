@@ -25,6 +25,7 @@ from ._common import (BLUE, GREY, RED, Note, boolean, class_colors, dark_ink, do
                       number, percent, sanitize_settings, short)
 from ._table import Column, Table
 
+MOST_DRAWN = 200                # vecinos que se dibujan como mucho
 FAR = 2.5                       # hasta dónde se dibuja: veces la distancia del vecino más lejano
 
 
@@ -163,6 +164,8 @@ class OWNeighborhoodExplorer(XnnWidget):
     def handleNewSignals(self):
         self.naming = None if self.data is None else naming(self.data)
         self.other = None
+        self.halt()
+        self.forget_found()
         self.run()
 
     def _k_changed(self, value):
@@ -190,6 +193,13 @@ class OWNeighborhoodExplorer(XnnWidget):
         self._show(r)
 
     def _show(self, r):
+        self._set_found(r)
+        self.commit.deferred()
+
+    def forget_found(self):
+        self._set_found(None)
+
+    def _set_found(self, r):
         self.found = r
         n = 1 if r is None else len(r.at)
         self.row_spin.blockSignals(True)
@@ -198,7 +208,7 @@ class OWNeighborhoodExplorer(XnnWidget):
             self.position = min(self.position, n - 1)
         self.row_spin.setValue(self.position + 1 if r is not None else 1)
         self.row_spin.blockSignals(False)
-        self._around()
+        self._look_around()
 
     def go(self, position):
         r = self.found
@@ -212,6 +222,10 @@ class OWNeighborhoodExplorer(XnnWidget):
         self._around()
 
     def _around(self):
+        self._look_around()
+        self.commit.deferred()
+
+    def _look_around(self):
         r = self.found
         on = r is not None
         self.row_spin.setEnabled(on)
@@ -226,7 +240,6 @@ class OWNeighborhoodExplorer(XnnWidget):
         else:
             self.around = self.other = None
         self.retranslate_dynamic()
-        self.commit.deferred()
 
     def _rival(self):
         """Con quién se compara de entrada: el más cercano de otra clase, o el primer vecino."""
@@ -314,10 +327,11 @@ class OWNeighborhoodExplorer(XnnWidget):
             d = a.foe_dist[order[i]]
             return "×" + num(d / first, 2) if first > 0 else "–"
         t.fill([Column(tr("Class"), lambda i: names[order[i]], ink=lambda i: self.colors[order[i]]),
-                Column(tr("Its nearest row"), lambda i: self._name(int(a.foe[order[i]]))),
+                Column(tr("Row"), lambda i: self._name(int(a.foe[order[i]]))),
                 Column(tr("Distance"), lambda i: short(a.foe_dist[order[i]]),
                        bar=lambda i: a.foe_dist[order[i]] / (far or 1), ink=lambda i: GREY),
-                Column(tr("Times the first"), times)], len(order))
+                Column(tr("Times"), times,
+                       tip=lambda i: tr("How many times as far as the first one"))], len(order))
         t.title.setText("<b>%s</b>" % tr("The nearest row of each class"))
 
     def _fill_parts(self):
@@ -355,7 +369,8 @@ class OWNeighborhoodExplorer(XnnWidget):
             v.set_heading("")
             return
         edge = a.dist.max(initial=0) or 1.
-        rows, dist = list(a.rows), list(a.dist)
+        seen = min(len(a.rows), MOST_DRAWN)         # con muchos empates no cabrían
+        rows, dist = list(a.rows[:seen]), list(a.dist[:seen])
         for c in range(0 if a.foe is None else len(a.foe)):
             if a.foe[c] >= 0 and a.foe[c] not in a.rows and a.foe_dist[c] <= FAR * edge:
                 rows.append(int(a.foe[c]))
@@ -373,13 +388,13 @@ class OWNeighborhoodExplorer(XnnWidget):
         self._put(label("<small style='color:%s'>%s</small>" % (GREY, short(a.dist.max(initial=0))),
                         (0, -edge), (.5, 0)))
         most = a.vote.max(initial=0) or 1
-        for j in range(len(a.rows)):
+        for j in range(seen):
             ink = QColor(self._color(int(a.rows[j])))
             ink.setAlpha(150)
             line = spokes((0, 0), xy[j:j + 1])
             self._put(pg.PlotCurveItem(line[:, 0], line[:, 1],
                                        pen=pg.mkPen(ink, width=.6 + 2.4 * a.vote[j] / most)))
-        inside = np.arange(len(self.drawn)) < len(a.rows)
+        inside = np.arange(len(self.drawn)) < seen
         dark = is_dark(self)
         v.set_points(
             xy, symbol="o", size=[11 if i else 9 for i in inside],
@@ -397,7 +412,10 @@ class OWNeighborhoodExplorer(XnnWidget):
             self._put(ring)
         v.go_home()
         text = tr("The distance to the center is real; the angle only puts similar rows together.")
-        if len(self.drawn) > len(a.rows):
+        if seen < len(a.rows):
+            text += "<br>" + tr("{} of its {} neighbors are drawn.").format(num(seen, 0),
+                                                                           num(len(a.rows), 0))
+        if len(self.drawn) > seen:
             text += "<br>" + tr("Hollow: the nearest of a class that is not among the neighbors.")
         v.set_heading(text)
 
@@ -441,7 +459,14 @@ class OWNeighborhoodExplorer(XnnWidget):
         if s.discrete:
             out.append(tr("Its neighbors vote:") + " <b>%s</b>." % spread_text(
                 a.support, self.data.domain.class_var.values))
-            if np.isfinite(y) and a.foe[int(y)] >= 0:
+            same = np.flatnonzero(a.dist <= 0)
+            if len(same) > 1:
+                own = float((s.y[a.rows[same]] == y).mean()) if np.isfinite(y) else 0
+                out.append(tr("{} rows are identical to it.").format(num(len(same), 0))
+                           if not np.isfinite(y) else
+                           tr("{} rows are identical to it: {} of them are of its class.").format(
+                               num(len(same), 0), percent(own)))
+            elif np.isfinite(y) and a.foe[int(y)] >= 0:
                 other = a.foe_dist.copy()
                 other[int(y)] = np.inf
                 c = int(other.argmin())
@@ -462,8 +487,12 @@ class OWNeighborhoodExplorer(XnnWidget):
             out.append(tr("The average of its neighbors is <b>{}</b>.").format(
                 esc(value_text(var, a.guess))))
         far = np.searchsorted(r.usual, r.reach[a.i] * (1 - 1e-9)) / len(r.usual)
-        out.append(tr("Its neighborhood reaches {}: farther than that of {} of the rows.").format(
-            short(a.dist.max(initial=0)), percent(far)))
+        edge = a.dist.max(initial=0)
+        out.append(tr("All its neighbors are identical to it.") if edge <= 0 else
+                   tr("Its neighborhood reaches {}: it is one of the tightest.").format(short(edge))
+                   if far < .05 else
+                   tr("Its neighborhood reaches {}: farther than that of {} of the rows.").format(
+                       short(edge), percent(far)))
         if far >= .95:
             out.append(tr("It is an isolated row: its neighbors are not very like it."))
         return out

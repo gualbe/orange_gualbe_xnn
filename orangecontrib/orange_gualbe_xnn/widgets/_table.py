@@ -10,6 +10,10 @@ from AnyQt.QtWidgets import (QAbstractItemView, QHeaderView, QStyledItemDelegate
 BAR, INK = Qt.ItemDataRole.UserRole + 1, Qt.ItemDataRole.UserRole + 2
 
 
+#: ancho que le queda como poco a una columna de texto
+LEAST = 56
+
+
 class Column:
     """``text(fila)`` da lo que se lee; ``bar(fila)``, si la hay, de 0 a 1 lo que ocupa la barra;
     ``ink(fila)``, el color de su punto o de la barra; ``key``, por lo que se ordena."""
@@ -183,8 +187,8 @@ class Table(QTableView):
         spare = sum(wide) - self.viewport().width()
         for floor in (self._tight, [0] * len(wide)):
             while spare > 0 and gives:
-                j = max(gives, key=lambda j: wide[j] - max(floor[j], 74))
-                if wide[j] <= max(floor[j], 74):
+                j = max(gives, key=lambda j: wide[j] - max(floor[j], LEAST))
+                if wide[j] <= max(floor[j], LEAST):
                     break
                 wide[j] -= 2
                 spare -= 2

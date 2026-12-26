@@ -163,6 +163,8 @@ class OWClassSpace(XnnWidget):
         if data is not None and self.chosen and self.chosen[0] == mark(data):
             self.selected[self.chosen[1]] = True
         self.naming = None if data is None else naming(data)
+        self.halt()
+        self.forget_found()
         self.run()
 
     def run(self):
@@ -189,11 +191,17 @@ class OWClassSpace(XnnWidget):
         self._show(r)
 
     def _show(self, r):
+        self._set_found(r)
+        self.commit.now()
+
+    def forget_found(self):
+        self._set_found(None)
+
+    def _set_found(self, r):
         self.found = r
         self._fill_focus()
         self._place()
         self.retranslate_dynamic()
-        self.commit.now()
 
     # -- sitio de cada fila
 
@@ -308,7 +316,8 @@ class OWClassSpace(XnnWidget):
             gap = (hi - lo).max() * .12
             ring = m.kind != TRIANGLE
             wide = gap * (2.6 if ring else 1)
-            v.home = (lo[0] - wide, hi[0] + wide), (lo[1] - 1.15 * gap, hi[1] + 1.15 * gap)
+            high = gap * (1.6 if len(names) > 10 else 1.15)
+            v.home = (lo[0] - wide, hi[0] + wide), (lo[1] - high, hi[1] + high)
             self._line(np.vstack((m.corners, m.corners[:1])), solid)
             middle = m.corners.mean(axis=0)
             if m.kind == TRIANGLE:              # quién gana en cada zona

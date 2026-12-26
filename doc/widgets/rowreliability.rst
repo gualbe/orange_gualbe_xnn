@@ -31,8 +31,8 @@ Row Reliability
    it does not touch that class, and the widget says so.
 
    **How much to trust it.** With a lead of 60 % and 10 neighbors, in our tests with data in which we had
-   changed 5 % of the labels it found 72 % of the changed ones, and 56 % of those it pointed at were changed.
-   With nothing changed it points at about 5 % of the rows: they are rare cases, not mistakes. Look at them
+   changed 5 % of the labels it found 72 % of the changed ones, and 57 % of those it pointed at were changed.
+   With nothing changed it points at 4.5 % of the rows: they are rare cases, not mistakes. Look at them
    before deciding.
 
    **Is cleaning worth it?** It depends on whether there are mistakes. Accuracy in 14 data sets, cleaning only
@@ -41,9 +41,9 @@ Row Reliability
    ======================== ============ ============ ============ ============
    Labels changed           kNN          Tree         Forest       Logistic
    ======================== ============ ============ ============ ============
-   None                     83.0 → 83.1  84.9 → 86.5  89.6 → 89.6  87.5 → 87.4
-   10 % of them             81.9 → 82.8  78.0 → 84.3  88.0 → 89.5  86.5 → 86.9
-   20 % of them             78.3 → 80.6  71.0 → 79.3  84.0 → 86.5  84.2 → 85.9
+   None                     83.0 → 83.1  84.9 → 86.6  89.6 → 89.5  87.5 → 87.4
+   10 % of them             81.9 → 82.8  78.0 → 84.2  88.0 → 89.3  86.5 → 86.9
+   20 % of them             78.3 → 80.4  71.0 → 78.9  84.0 → 86.3  84.2 → 85.8
    ======================== ============ ============ ============ ============
 
    With mistakes in the labels it helps, above all trees. Without them it hardly changes anything, except in
@@ -89,8 +89,8 @@ Row Reliability
    a hacerlo no toca esa clase, y el widget lo dice.
 
    **Cuánto fiarse.** Con una ventaja del 60 % y 10 vecinos, en nuestras pruebas con datos en los que habíamos
-   cambiado el 5 % de las etiquetas encontró el 72 % de las cambiadas, y el 56 % de las que señaló lo estaban.
-   Sin nada cambiado señala un 5 % de las filas, más o menos: son casos raros, no errores. Míralas antes de
+   cambiado el 5 % de las etiquetas encontró el 72 % de las cambiadas, y el 57 % de las que señaló lo estaban.
+   Sin nada cambiado señala el 4,5 % de las filas: son casos raros, no errores. Míralas antes de
    decidir.
 
    **¿Merece la pena limpiar?** Depende de si hay errores. Acierto en 14 conjuntos de datos, limpiando solo las
@@ -99,9 +99,9 @@ Row Reliability
    ======================== ============ ============ ============ ============
    Etiquetas cambiadas      kNN          Árbol        Bosque       Logística
    ======================== ============ ============ ============ ============
-   Ninguna                  83,0 → 83,1  84,9 → 86,5  89,6 → 89,6  87,5 → 87,4
-   El 10 %                  81,9 → 82,8  78,0 → 84,3  88,0 → 89,5  86,5 → 86,9
-   El 20 %                  78,3 → 80,6  71,0 → 79,3  84,0 → 86,5  84,2 → 85,9
+   Ninguna                  83,0 → 83,1  84,9 → 86,6  89,6 → 89,5  87,5 → 87,4
+   El 10 %                  81,9 → 82,8  78,0 → 84,2  88,0 → 89,3  86,5 → 86,9
+   El 20 %                  78,3 → 80,4  71,0 → 78,9  84,0 → 86,3  84,2 → 85,8
    ======================== ============ ============ ============ ============
 
    Con errores en las etiquetas ayuda, sobre todo a los árboles. Sin ellos apenas cambia nada, salvo en los

@@ -65,7 +65,7 @@ for datos, metricas in ((x, ("euclidean", "manhattan", "gower")), (hueco, ("eucl
             e = Space(t, m, s)
             idx, d = nb.search(e, e.encode(datos), e.encode(datos), 40)
             bien = np.array([[a_mano(e, datos[i], datos[j]) for j in idx[i]] for i in range(40)])
-            parecido(e.finish(d), bien, "%s %s%s" % (m, s, " con huecos" if datos is hueco else ""), 1e-9)
+            parecido(d, bien, "%s %s%s" % (m, s, " con huecos" if datos is hueco else ""), 1e-9)
 hueco[3, :] = np.nan
 hueco[5, 3] = np.nan
 t = tabla(hueco, nominales=(3, 4))
@@ -73,12 +73,12 @@ e = Space(t, "gower")
 z = e.encode(hueco)
 idx, d = nb.search(e, z, z, 40)
 bien = np.array([[a_mano(e, hueco[i], hueco[j]) for j in idx[i]] for i in range(40)])
-parecido(e.finish(d), bien, "gower con huecos: la media de lo que se conoce de las dos filas")
+parecido(d, bien, "gower con huecos: la media de lo que se conoce de las dos filas")
 e = Space(tabla(x[:, :3]), "cosine", "none")
 z = e.encode(x[:, :3])
 idx, d = nb.search(e, z, z, 40)
 cos = 1 - (x[:, None, :3] * x[None, :, :3]).sum(2) / np.outer(*(np.linalg.norm(x[:, :3], axis=1),) * 2)
-parecido(e.finish(d), np.take_along_axis(cos, idx, 1), "coseno")
+parecido(d, np.take_along_axis(cos, idx, 1), "coseno")
 nulas = np.array([[0., 0], [0, 0], [1, 0], [2, 1]])
 e = Space(tabla(nulas), "cosine", "none")
 z = e.encode(nulas)
@@ -127,6 +127,64 @@ for i in range(7):
     check(i not in filas and abs(voto.sum() - 1) < 1e-12, "fila %d: ella no está y los votos suman 1" % i)
 p = s.neighbors(4)
 parecido(p[3], [(.25 * 2 + .125), (.25 + .125)], "y el perfil lo cuenta así")
+
+# -- empates entre filas distintas: con nominales, casi todos lo son
+cod = rng.integers(0, 3, (400, 5)).astype(float)
+cod[rng.random(cod.shape) < .03] = nan = np.nan
+clase = (cod[:, 0] == cod[:, 1]).astype(float) + (rng.random(400) < .2)
+base = tabla(cod, clase, ["a", "b", "c"], nominales=range(5))
+al_reves = tabla(2 - cod, clase, ["a", "b", "c"], nominales=range(5))
+columnas, filas = rng.permutation(5), rng.permutation(400)
+barajadas = tabla(cod[:, columnas], clase, ["a", "b", "c"], nominales=range(5))
+for m in METRICS:
+    for w in ("uniform", "distance"):
+        a = Study(base, 9, m)
+        bien = np.empty((400, 3))               # a mano: se reparten el último sitio todos los que empatan
+        for i in range(400):
+            d = a.distances(i)
+            orden = np.sort(d)
+            corte = orden[8]
+            dentro, borde = d < corte * (1 - 1e-7) - 1e-15, np.abs(d - corte) <= corte * 1e-7 + 1e-15
+            peso = np.where(dentro, 1., np.where(borde, (9 - dentro.sum()) / borde.sum(), 0))
+            if w == "distance":
+                cero = d < 1e-12
+                peso = peso * cero if (peso * cero).any() else peso / np.where(np.isfinite(d), d, 1)
+            bien[i] = np.bincount(clase.astype(int), peso, 3) / peso.sum()
+        parecido(a.neighbors(9, w), bien, "%s, %s: los empatados se reparten el sitio" % (m, w), 1e-9)
+        for t, orden, que in ((al_reves, slice(None), "valores al revés"),
+                              (barajadas, slice(None), "columnas barajadas"), (base[filas], filas, "filas barajadas")):
+            parecido(Study(t, 9, m).neighbors(9, w), bien[orden], "   con %s, igual" % que, 1e-9)
+filas_, d, voto = Study(base, 9).hood(0, 9)
+check(len(filas_) > 9 and abs(voto.sum() - 1) < 1e-12 and (np.diff(d) >= 0).all(),
+      "el explorador los enseña todos (%d para 9 sitios)" % len(filas_))
+from orangecontrib.orange_gualbe_xnn.core.reliability import RemoveDoubtful  # noqa: E402
+from orangecontrib.orange_gualbe_xnn.core.xnn import K_MODES, LABELS, XNNLearner  # noqa: E402
+quita = [RemoveDoubtful(9, (2, 3), .5)(t) for t in (base, al_reves, barajadas)]
+check(len({len(q) for q in quita}) == 1 and (quita[0].Y == quita[1].Y).all() and (quita[0].Y == quita[2].Y).all(),
+      "el Preprocessor quita las mismas filas (quedan %d)" % len(quita[0]))
+for etiqueta in LABELS:
+    for modo in K_MODES:
+        p = [XNNLearner(etiqueta, 5, modo, 12)(t[:300])(t[300:]) for t in (base, al_reves, barajadas)]
+        q = [XNNLearner(etiqueta, 5, modo, 12)(t[:300])(t[300:], 1) for t in (base, al_reves, barajadas)]
+        check(np.allclose(q[0], q[1], atol=1e-9) and np.allclose(q[0], q[2], atol=1e-9)
+              and (p[0] == p[1]).all() and (p[0] == p[2]).all(), "XNN %s, %s: igual" % (etiqueta, modo))
+e = Space(base)
+z, _ = nb._unique_rows(e.encode(base.X))
+entera, perezosa = nb.near(e, z, z, 12), nb.near(e, z, z, 12, most=100)
+check(isinstance(perezosa, nb.Lazy), "si no cabe, no se guarda")
+q = np.array([5, 0, 5, 31])
+a, b = entera.take(q), perezosa.take(q)
+check(all(np.array_equal(getattr(a, k), getattr(b, k)) for k in ("at", "first", "cut")) and np.allclose(a.dist, b.dist)
+      and all(set(a.idx[a.cut[g]:a.cut[g + 1]]) == set(b.idx[b.cut[g]:b.cut[g + 1]]) for g in range(len(a.dist))),
+      "y al pedirlo sale lo mismo")
+limite, nb.MOST_SITES = nb.MOST_SITES, 100
+nb.near.__defaults__ = nb.near.__defaults__[:-1] + (100,)
+bien = Study(base, 9).neighbors(9)
+nb.CACHE.clear()
+parecido(Study(base, 9).neighbors(9), bien, "el perfil, también", 1e-12)
+nb.MOST_SITES = limite
+nb.near.__defaults__ = nb.near.__defaults__[:-1] + (limite,)
+nb.CACHE.clear()
 
 # -- el resultado no depende del orden, ni de las unidades
 iris = Table("iris")

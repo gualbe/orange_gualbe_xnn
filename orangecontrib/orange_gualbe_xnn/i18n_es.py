@@ -105,8 +105,17 @@ ES = {
     "Its {} neighbors": "Sus {} vecinos",
     "the last ones are tied and share the vote": "los últimos empatan y se reparten el voto",
     "The nearest row of each class": "La fila más cercana de cada clase",
-    "Its nearest row": "La más cercana",
-    "Times the first": "Veces la primera",
+    "Times": "Veces",
+    "How many times as far as the first one": "Cuántas veces más lejos que la primera",
+    "{} of its {} neighbors are drawn.": "Se dibujan {} de sus {} vecinos.",
+    "{} rows are identical to it.": "Hay {} filas idénticas a ella.",
+    "{} rows are identical to it: {} of them are of its class.":
+        "Hay {} filas idénticas a ella: el {} son de su clase.",
+    "All its neighbors are identical to it.": "Todos sus vecinos son idénticos a ella.",
+    "Its neighborhood reaches {}: it is one of the tightest.":
+        "Su vecindario llega hasta {}: es de los más apretados.",
+    "The values of the target are too large to compute with them.":
+        "Los valores del objetivo son demasiado grandes para calcular con ellos.",
     "What separates it from {}": "Qué la separa de: {}",
     "Part of the distance": "Parte de la distancia",
     "The distance to the center is real; the angle only puts similar rows together.":

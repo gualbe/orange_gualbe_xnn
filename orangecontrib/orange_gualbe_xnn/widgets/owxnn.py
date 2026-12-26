@@ -40,7 +40,7 @@ def _fit(learner, data, curve_to, state):
     r.model.name = learner.name
     t = watched.training
     r.discrete, r.kind, r.left_out, r.rows = t.discrete, t.kind, t.left_out, len(t.y)
-    xnn, plain = t.curve(curve_to), t.plain_curve(curve_to)
+    xnn, plain = t.curve(curve_to), t.plain_curve()
     r.ks, r.k = xnn.ks, r.model.k
     r.at = int(np.clip(r.k, 1, len(r.ks))) - 1
     # el rival justo: con k fijo, el mismo; con k elegido, el que elegiría el kNN normal
@@ -51,7 +51,9 @@ def _fit(learner, data, curve_to, state):
     r.plain = {w: plain.mean(w) for w in ("quadratic", "second")}
     # ¿la diferencia con el kNN normal es mayor que su ruido?
     gain = plain.quadratic[:, r.plain_at].astype(float) - xnn.quadratic[:, r.at]
-    r.gain, r.noise = gain.mean(), 2 * gain.std() / np.sqrt(max(len(gain), 1))
+    r.gain = gain.mean()
+    # …y al menos del 1 %: con muchas filas, hasta lo que da igual supera el ruido
+    r.noise = max(2 * gain.std() / np.sqrt(max(len(gain), 1)), .01 * r.plain["quadratic"][r.plain_at])
     # contestar siempre lo mismo: la media de las demás filas
     h = t.h
     rest = (h.sum(axis=0) - h) / max(len(h) - 1, 1)
@@ -59,8 +61,8 @@ def _fit(learner, data, curve_to, state):
               "second": float(h.mean(axis=0).max()) if t.discrete else np.nan}
     r.per_row = None
     if learner.k_mode == ROW:
-        idx, dist = t.table[0][t.index.of_row], t.table[1][t.index.of_row]
-        r.per_row = np.bincount(r.model.choose(idx, dist), minlength=len(r.ks) + 1)[1:]
+        k = r.model.look(t.encoded, stop, True)[0]
+        r.per_row = np.bincount(k, minlength=len(r.ks) + 1)[1:]
     return r
 
 
@@ -160,6 +162,8 @@ class OWXNN(XnnWidget):
     @Inputs.data
     def set_data(self, data):
         self.data = data
+        self.halt()
+        self.forget_found()
 
     @Inputs.preprocessor
     def set_preprocessor(self, preprocessor):
@@ -209,7 +213,8 @@ class OWXNN(XnnWidget):
             self._show(None)
             self.say(self.Error.failure, "The data need one target variable.")
             return
-        self.launch(_fit, learner, self.data, max(self.k_most, min(self.k_value + 5, 200)))
+        self.launch(_fit, learner, self.data,
+                    max(self.k_most, self.k_value + 5) if self.k_mode == FIXED else self.k_most)
 
     def failed(self):
         self._show(None)
@@ -230,6 +235,10 @@ class OWXNN(XnnWidget):
         self.found = r
         self.retranslate_dynamic()
         self.Outputs.model.send(None if r is None else r.model)
+
+    def forget_found(self):
+        self.found = None
+        self.retranslate_dynamic()
 
     # -- lo que se ve
 
