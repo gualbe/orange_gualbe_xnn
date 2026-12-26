@@ -71,9 +71,10 @@ selección, formas por tipo, nombre de las filas), `_table.py` (tablas grandes c
 - `profile.py`: `Study` es lo que usan los widgets: vecinos, perfil de clase (`neighbors`, `geometric`, `blended`), tipos.
 - `xnn.py`: `XNNLearner`/`XNNModel`; `Training` da la curva de k dejando una fuera de verdad (sin el rastro de la fila en las
   etiquetas de sus vecinos). `reliability.py`: sospecha, reglas y `RemoveDoubtful`. `around.py`: una fila. `layout.py`: el mapa.
-- `features.py`: las columnas del vecindario; las filas idénticas se miden por mitades, porque quitarse cada una a sí misma
-  delata su clase. `enhance.py`, `split.py`, `subproblems.py`: los Learner; heredan de `models.Wrapped`. `zones.py`: zonas y
-  si de verdad se ven. `subset.py`: búsqueda de variables. `support.py`: contestar solo si se está seguro.
+- `features.py`: las columnas del vecindario; las de cada fila se calculan con las otras cuatro partes de cinco (las filas
+  idénticas van juntas), porque quitarse cada una a sí misma delata su clase. `enhance.py`, `split.py`,
+  `subproblems.py`: los Learner; heredan de `models.Wrapped`. `zones.py`: zonas y si de verdad se ven. `subset.py`:
+  búsqueda de variables. `support.py`: contestar solo si se está seguro.
 - `compare.py`: modelos con las mismas particiones y varianza corregida; es lo que dice «ayuda» o «no hay diferencia clara».
 - Los empates se reparten: el resultado no depende del orden de las filas.
 - Orange da por iguales dos nominales con los valores en otro orden y no los convierte: `models.Wrapped` sí.
@@ -86,8 +87,19 @@ Se describen en `assets/generar_ejemplos.py` y se generan con el Python de Orang
 widget o sus ajustes, hay que regenerarlos. El generador fija todos los ajustes (`completa`): al cerrar un widget, Orange
 deja los suyos como valores de partida del siguiente, y los de un ejemplo pasarían a los demás.
 
-Las cifras de la ayuda salen de `assets/medir_xnn.py`, `medir_limpieza.py` y `medir_mejoras.py`, que las guardan en `tests/datos/`;
-`tests/test_cifras.py` comprueba que coinciden. `tests/lanza.sh [Orange|Orange-Gualbe]` lanza los tests en paralelo.
+Las cifras de la ayuda salen de `assets/medir_xnn.py`, `medir_limpieza.py`, `medir_mejoras.py` y `medir_azar.py`, que las
+guardan en `tests/datos/`; `tests/test_cifras.py` comprueba que coinciden. `tests/lanza.sh [Orange|Orange-Gualbe]` lanza los tests en paralelo.
+
+## Manual de usuario
+
+En español: `manual/` (Word y PDF) y `docs/` (web, para GitHub Pages: https://gualbe.github.io/orange_gualbe_xnn/). No se
+editan a mano: los rehace `manual/fuentes/generar.sh`, y con `--capturas` repite los ejercicios con los widgets reales y
+falla si una cifra ya no es la de `cifras.json`.
+
+- Textos: `generar_manual.py` (capítulos 1 a 3), `widgets_texto.py` (4), `ejercicios_texto.py` (5) y `lectura_texto.py`
+  (6 a 9 y apéndices). `[[clave]]` es una cifra de `cifras.json`; las `m_…`, de `tests/datos/`.
+- `web/` es común a los add-ons y se cambia en fs.
+- Si cambia un widget, su ayuda, un ejemplo, una medida o la versión, hay que rehacer el manual.
 
 ## Pruebas
 
@@ -102,7 +114,7 @@ código distinto de 0 si algo falla.
 ## Ficheros comunes con los otros add-ons
 
 Iguales en todos salvo el nombre del paquete: `.github/workflows/publish.yml`,
-`.gitignore`, `LICENSE`, `assets/ejemplos_lienzo.py`,
+`.gitignore`, `LICENSE`, `assets/ejemplos_lienzo.py`, `manual/fuentes/web/`,
 `tests/comprobar_wheel_ejemplos.py`, `doc/conf.py` (salvo idioma y estáticos), la estructura de
 `pyproject.toml` y la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`). Si un
 cambio toca uno de ellos, dilo en el informe a la coordinadora.
