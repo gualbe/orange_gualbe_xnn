@@ -329,6 +329,20 @@ eje = w.curve.getAxis("bottom")
 check(all(float(v).is_integer() for _, marcas in eje.tickValues(1, 4, 400) for v in marcas), "el eje, solo con números enteros de variables")
 cierra(w)
 
+w, out = abre(OWNeighborhoodSubset)
+pon(w, Table("titanic"))
+check(w.kept() == 3 and "None is left over" in w.verdict.text() and "fewer variables" not in w.verdict.text(),
+      "titanic: se queda con las tres, y no dice que sean menos")
+w.choose(2)
+check("None is left over" not in w.verdict.text() and "none is left out" not in w.verdict.text(), "   con dos, tampoco que sean todas")
+cierra(w)
+w, out = abre(OWNeighborhoodSubset, most=0)
+pon(w, iris)
+todas = len(w.found.found.path.order)
+w.choose(todas)
+check(todas == 4 and w.found.best < 4 and "none is left out" in w.verdict.text(), "iris: si se piden todas, lo dice tal cual")
+cierra(w)
+
 # - Support & Confidence -
 w, out = abre(OWSupportConfidence)
 w.show()

@@ -44,6 +44,8 @@ fi
 
 echo "Word y PDF"
 "$PY" generar_manual.py "$CAPTURAS" ..
+echo "El programa del apéndice A, copiado del PDF"
+"$PY" comprobar_programa.py ../Manual_usuario_orange_gualbe_xnn.pdf "$ORANGE" ../..
 echo "Versión web"
 "$PY" manual_web.py "$CAPTURAS" ../../docs
 "$PY" web/comprobar.py ../../docs ../Manual_usuario_orange_gualbe_xnn.docx

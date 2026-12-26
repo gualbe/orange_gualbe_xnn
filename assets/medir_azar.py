@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONNOUSERSITE="1")
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SUJETOS = (3, 4, 5, 6, 8, 11, 14)
+SUJETOS = (2, 3, 4, 5, 6, 8, 11, 14)
 TABLAS = ((30, 5), (60, 3), (60, 12), (150, 12), (300, 12), (100, 40))
 SENAL = 1.5
 

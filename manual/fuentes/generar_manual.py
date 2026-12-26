@@ -176,8 +176,9 @@ def ideas(m):
                "importan.")
     m.h2("3.5. Que la clase no se cuele")
     m.p("Los vecinos se buscan sin mirar la clase, y ninguna fila se cuenta a sí misma. Parece suficiente y no lo es: la clase "
-        "puede colarse por caminos más largos, a través de los vecinos. Este add-on los corta todos, y tiene una prueba que lo "
-        "vigila: **con las clases barajadas, ningún modelo debe parecer bueno**. El apartado 4.8 cuenta un caso.")
+        "puede colarse por caminos más largos, a través de los vecinos. Este add-on cierra los que conocemos, y tiene una prueba "
+        "que lo vigila: **con las clases barajadas, ningún modelo debe parecer bueno**. El apartado 4.8 cuenta el caso más "
+        "difícil, varias filas casi iguales, donde todavía se nota un poco.")
     m.h2("3.6. Probar sin hacer trampa")
     m.p("Para saber cuánto acierta un modelo hay que preguntarle por filas que no ha visto. Y eso vale también para lo que se "
         "hace *antes* del modelo: limpiar, elegir variables o crear columnas. Si se hace con todas las filas, el examen ya "

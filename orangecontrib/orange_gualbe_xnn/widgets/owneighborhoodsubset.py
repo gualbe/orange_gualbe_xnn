@@ -263,6 +263,9 @@ class OWNeighborhoodSubset(XnnWidget):
         if not s.believable(n):
             out.append("<b>%s</b>" % tr("This could be chance: with these rows, the variables do not show that they "
                                         "say anything about the target."))
+        elif n == len(r.names):
+            out.append(tr("None is left over: with fewer, the merit drops.") if r.best == n > 1 else
+                       tr("These are all the variables: none is left out."))
         elif merit < s.all - .005:
             out.append(tr("They do not reach what all of them give together."))
         elif merit < s.all + .005:

@@ -23,7 +23,7 @@ Son diez widgets, en la categoría **Extended Nearest Neighbors**, con la interf
 - **Row Reliability**: filas seguras, de frontera, raras y aisladas, y etiquetas que parecen erróneas, para revisarlas y
   decidir. Con un Preprocessor que solo limpia el entrenamiento.
 - **Neighborhood Features**: lo que dicen los vecinos, como variables para cualquier modelo. Las de cada fila se
-  calculan con las filas de otras cuatro partes de cinco: ni con filas repetidas o casi iguales se delata su clase.
+  calculan con las filas de otras cuatro partes de cinco, para que apenas delaten su clase aunque haya filas repetidas o casi iguales.
 - **Enhanced Learner**: un Learner ayudado con etiquetas extendidas, columnas o pesos, comparado con el modelo solo.
 - **Class Splitter**: las clases, partidas en zonas de diez filas o más para aprenderlas y juntas otra vez al contestar.
 - **Subproblem Learner**: un modelo por grupo de filas y un reparto suave entre ellos.

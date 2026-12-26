@@ -39,8 +39,9 @@ Neighborhood Features
    .. note::
 
       **Several rows of the same subject** (repeated measurements, the same patient on several days). The
-      columns no longer give the class away, but in groups of 3 to 8 almost identical rows they do not help
-      either: in our tests a tree lost between 0.02 and 0.04 of AUC with them. And if some rows of a subject
+      columns still give a little of the class away: with nothing to learn, a tree got from them an AUC of
+      0.56 with pairs of almost identical rows, and of 0.53 to 0.55 with larger groups, where 0.5 is nothing.
+      And they do not help: in groups of 2 to 8 rows, a tree lost between 0.02 and 0.04 of AUC with them. If some rows of a subject
       train the model and others test it, any model looks better than it is: keep one row per subject, or test
       with whole subjects left out.
 
@@ -109,9 +110,10 @@ Neighborhood Features
 
    .. note::
 
-      **Varias filas del mismo sujeto** (medidas repetidas, el mismo paciente en varios días). Las columnas ya
-      no delatan la clase, pero en grupos de 3 a 8 filas casi iguales tampoco ayudan: en nuestras pruebas un
-      árbol perdió con ellas entre 0,02 y 0,04 de AUC. Y si unas filas de un sujeto entrenan al modelo y otras
+      **Varias filas del mismo sujeto** (medidas repetidas, el mismo paciente en varios días). Las columnas
+      todavía delatan un poco la clase: sin nada que aprender, un árbol sacó de ellas un AUC de 0,56 con parejas
+      de filas casi iguales, y de 0,53 a 0,55 con grupos mayores; 0,5 es nada. Y no ayudan: en grupos de 2 a 8
+      filas, un árbol perdió con ellas entre 0,02 y 0,04 de AUC. Si unas filas de un sujeto entrenan al modelo y otras
       lo examinan, cualquier modelo parece mejor de lo que es: deja una fila por sujeto, o prueba dejando fuera
       sujetos enteros.
 

@@ -92,14 +92,18 @@ for lengua in (0, 1):
          paginas["subproblemlearner"][lengua], lengua == 1)
 a = lee("medidas_azar.json")
 baja = [c["solo"] - c["columnas"] for k, c in a["sujetos"].items() if int(k) <= 8]
-check(.015 <= min(baja) and max(baja) < .045 and max(c["fuga"] for c in a["sujetos"].values()) < .55
+check(.015 <= min(baja) and max(baja) < .045 and max(c["fuga"] for c in a["sujetos"].values()) < .57
       and all(abs(a["sujetos"][k]["solo"] - a["sujetos"][k]["columnas"]) < .01 for k in ("11", "14")),
-      "varias filas por sujeto: las columnas no delatan la clase y restan de 0,02 a 0,04 con 3 a 8 filas")
+      "varias filas por sujeto: las columnas delatan poco y restan de 0,02 a 0,04 con 2 a 8 filas")
+fuga = [c["fuga"] for k, c in a["sujetos"].items() if k != "2"]
+check("2" in a["sujetos"] and round(min(fuga), 2) == .53 and round(max(fuga), 2) == .55, "   con más de dos filas, de 0,53 a 0,55")
 check(all(c["azar"] < .1 for c in a["subconjunto"].values())
       and all(a["subconjunto"][t]["senal"] > .9 for t in ("60x3", "60x12")),
       "Neighborhood Subset: se cree menos de 1 de cada 10 al azar y reconoce más de 9 de cada 10")
-for lengua, dice in enumerate((("between 0.02 and 0.04", "groups of 3 to 8"), ("entre 0,02 y 0,04", "grupos de 3 a 8"))):
-    esta(dice, " ".join(paginas["neighborhoodfeatures"][lengua].split()), False)
+for lengua, dice in enumerate((("between 0.02 and 0.04", "groups of 2 to 8", "%.2f with pairs", "0.53 to 0.55"),
+                               ("entre 0,02 y 0,04", "grupos de 2 a 8", "%.2f con parejas", "0,53 a 0,55"))):
+    pareja = dice[2] % a["sujetos"]["2"]["fuga"]
+    esta(dice[:2] + (pareja.replace(".", ",") if lengua else pareja, dice[3]), " ".join(paginas["neighborhoodfeatures"][lengua].split()), False)
 for lengua, dice in enumerate((("less than 1 time in 10", "more than 9 times in 10"),
                                ("menos de 1 vez de cada 10", "más de 9 veces de cada 10"))):
     esta(dice, " ".join(paginas["neighborhoodsubset"][lengua].split()), False)

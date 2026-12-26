@@ -17,7 +17,7 @@ category, with their interface and help in English and Spanish.
 | **Neighborhood Explorer** | One row: its neighbors and what each votes, the nearest row of each class, and which variables bring them together or keep them apart. Also without a class, or with rows from another table. |
 | **XNN** | Learner and model. Neighbors vote with their label, with their own neighborhood too, or with how near each class is. Fixed k, chosen by leave-one-out or one per row, with the curve of ordinary kNN in the same chart. Categorical and numeric targets. |
 | **Row Reliability** | Safe, borderline, rare and outlying rows, and labels that look wrong, in a table to review them. You decide what to set aside; its Preprocessor only cleans the training rows. |
-| **Neighborhood Features** | New variables with what the neighbors say (votes, how near each class is, how far they reach), for any model, without giving the class away. |
+| **Neighborhood Features** | New variables with what the neighbors say (votes, how near each class is, how far they reach), for any model. The class of the row itself is left out. |
 | **Enhanced Learner** | Any Learner, helped by extended labels, new columns or weights, and compared with the model alone. |
 | **Class Splitter** | Splits classes that are several groups in one, so that a simple model can learn them. It always answers with the original classes. |
 | **Subproblem Learner** | A model for each group of rows and a shared answer for those in between. It tells whether that beats a single model. |
@@ -75,7 +75,7 @@ No necesita nada más que Orange. Se ha probado en macOS con Orange 3.40 y 3.41;
 | **Neighborhood Explorer** | Una fila: sus vecinos y qué vota cada uno, la más cercana de cada clase y qué variables los acercan o los separan. También sin clase, o con filas de otra tabla. |
 | **XNN** | Learner y modelo. Los vecinos votan con su etiqueta, también con su propio vecindario, o con lo cerca que está cada clase. k fijo, elegido dejando una fuera o uno por fila, con la curva del kNN normal en el mismo gráfico. Objetivo de categorías o numérico. |
 | **Row Reliability** | Filas seguras, de frontera, raras y aisladas, y etiquetas que parecen erróneas, en una tabla para revisarlas. Tú decides qué apartar; su Preprocessor solo limpia las filas de entrenamiento. |
-| **Neighborhood Features** | Variables nuevas con lo que dicen los vecinos (votos, lo cerca que está cada clase, hasta dónde llegan), para cualquier modelo y sin delatar la clase. |
+| **Neighborhood Features** | Variables nuevas con lo que dicen los vecinos (votos, lo cerca que está cada clase, hasta dónde llegan), para cualquier modelo. La clase de la propia fila no cuenta. |
 | **Enhanced Learner** | Un Learner cualquiera, ayudado con etiquetas extendidas, columnas nuevas o pesos, y comparado con el modelo solo. |
 | **Class Splitter** | Parte las clases que son varios grupos en uno, para que un modelo sencillo las aprenda. Contesta siempre con las clases originales. |
 | **Subproblem Learner** | Un modelo para cada grupo de filas y una respuesta compartida para las de en medio. Dice si eso gana a un solo modelo. |

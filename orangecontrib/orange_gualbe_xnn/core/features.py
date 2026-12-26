@@ -16,6 +16,10 @@ en ``FOLDS`` partes y cada fila se mide con las de las otras: las que están jun
 parte tienen el mismo valor, sea cual sea su clase. Las partes se hacen por clase y, dentro de cada
 una, por sitio, para que cada grupo de filas parecidas se reparta entre todas.
 
+No lo tapa del todo: con grupos de pocas filas casi iguales, la parte de cada una deja fuera su clase y
+no la de sus gemelas, y algo se nota. Está medido en ``assets/medir_azar.py``: donde no hay nada que
+aprender, un árbol saca de las columnas un AUC de 0,56 con parejas y de 0,53 a 0,55 con grupos mayores.
+
 Es lo que se hace al codificar una variable con la clase: Micci-Barreca, D. (2001). A preprocessing
 scheme for high-cardinality categorical attributes in classification and prediction problems. ACM
 SIGKDD Explorations 3, 27-32; y, con partes, Breiman, L. (1996). Stacked regressions. Machine

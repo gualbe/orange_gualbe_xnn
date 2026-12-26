@@ -91,8 +91,8 @@ def _edges(x):
 
 class OWNeighborhoodFeatures(XnnWidget):
     name = "Neighborhood Features"
-    description = "New variables with what the neighbors of each row say, for any model, without giving the " \
-                  "class away."
+    description = "New variables with what the neighbors of each row say, for any model. The class of the row " \
+                  "itself is left out."
     icon = "icons/owneighborhoodfeatures.svg"
     priority = 50
     keywords = ["feature engineering", "neighbors", "knn features", "target encoding", "preprocess", "xnn",

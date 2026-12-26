@@ -92,6 +92,10 @@ def lectura(m):
         ["Neighborhood Subset", "Las curvas grises", "La roja está entre ellas"],
         ["Cualquier modelo", "Randomize antes de Test and Score", "Que el AUC salga lejos de 0,5: hay una fuga"]],
             [4.6, 5.6, 6.4], 9)
+    m.recuadro("atencion", "**Randomize no lo baraja todo si no se lo pides.** Al ponerlo trae el 80 % de las filas: el resto "
+               "conserva su clase, queda señal de verdad y el AUC pasa de 0,5 sin que haya ninguna fuga. Lleva «Shuffled "
+               "rows» hasta *All* (100 %) antes de sacar conclusiones. Y una sola vez puede salir algo alta o baja por suerte: "
+               "sin «Replicable shuffling», baraja de nuevo y mira varias.")
     m.h2("7.4. La curva de soporte y confianza")
     m.figura("e7_curva", "Tres modelos: el árbol, por grupos y la regresión logística.", recorte=("curve",), ancho=12.5,
              margen=(12, 52))

@@ -40,6 +40,12 @@ def escribe(m):
     m.recuadro("nota", "Las cifras deberían salirte iguales con Orange 3.40, que es la que usamos. Con otra versión pueden "
                "cambiar un poco. En heart_disease, la clase se llama *diameter narrowing*: 1 es que hay "
                "estrechamiento. **Son datos para aprender, no para diagnosticar a nadie.**")
+    m.recuadro("atencion", [
+        "**Test and Score** trae 5 partes. En todos los ejercicios, elige **10** en «Number of folds», debajo de «Cross "
+        "validation».",
+        "**Randomize** baraja el 80 % de las filas, y distintas cada vez. Lleva «Shuffled rows» hasta *All* (100 %) y marca "
+        "«Replicable shuffling». Con menos queda señal de verdad.",
+        "Si no los cambias, saldrán otras cifras."], titulo="Dos widgets de Orange que hay que ajustar")
     for f in (uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once):
         f(m)
 
@@ -105,7 +111,7 @@ def tres(m):
     m.pasos("Con `heart_disease.tab`, añade dos **XNN**. En los dos, «Siempre el mismo» y k = 3.",
             "En uno, elige «Su etiqueta (kNN normal)» y llámalo kNN normal.",
             "Añade **Constant**, que contesta siempre lo mismo, y lleva los tres *Learner* a **Test and Score**, con los "
-            "datos. Deja la validación cruzada, con 10 partes.",
+            "datos. En Test and Score, elige 10 en «Number of folds».",
             "Apunta las cifras, pon k = 20 en los dos y vuelve a mirar.")
     m.tabla(["", "AUC, k = 3", "Acierto, k = 3", "AUC, k = 20", "Acierto, k = 20"], [
         ["**XNN**", "[[e3_auc]]", "[[e3_ca]]", "[[e3_auc20]]", "[[e3_ca20]]"],
@@ -132,6 +138,7 @@ def cuatro(m):
             "**La forma mala.** Lleva *Reliable Data* y un **Tree** a un Test and Score.",
             "**La forma buena.** Lleva la salida *Preprocessor* a otro **Tree**, llámalo Clean tree, y ponlo junto al "
             "primero en otro Test and Score, con los datos de File.",
+            "En los dos Test and Score, elige 10 en «Number of folds».",
             "Compara el acierto del árbol en los dos sitios.")
     m.figura("e4_filas", "Las [[e4_apartadas]] filas que parecen mal etiquetadas.", 13)
     m.tabla(["Cómo se prueba", "Acierto del árbol", "Qué se ha medido"], [
@@ -160,7 +167,7 @@ def cinco(m):
     m.pasos("Conecta `heart_disease.tab` y un **Tree** a **Enhanced Learner**.",
             "Espera a la comparación. Pulsa cada línea y lee el veredicto.",
             "Cambia la medida de «AUC» a «Acierto» y vuelve a leerlo.",
-            "Lleva el árbol y Enhanced Learner a **Test and Score**.",
+            "Lleva el árbol y Enhanced Learner a **Test and Score**, con los datos, y elige 10 en «Number of folds».",
             "Cambia el árbol por **Logistic Regression**.")
     m.figura("e5_arbol", "Un árbol, solo y ayudado de tres formas.", 14)
     m.tabla(["Forma", "AUC solo", "AUC ayudado", "Diferencia", "Margen", "Veredicto"], [
@@ -215,7 +222,7 @@ def siete(m):
     m.recuadro("objetivo", "Elegir a cuántos casos contesta un modelo, y reconocer uno que no sabe cuándo falla.")
     m.figura("wf7", "Workflow del ejercicio 7.", 13, borde=False)
     m.pasos("Lleva a **Test and Score** un **Tree**, el Subproblem Learner del ejercicio 6, con el nombre By groups, y una "
-            "**Logistic Regression**.",
+            "**Logistic Regression**, con los datos. Elige 10 en «Number of folds».",
             "Conecta **Support & Confidence** a Test and Score.",
             "Con «Está al menos así de seguro» en 80 %, mira los tres modelos, uno a uno.",
             "Elige «Acierta al menos», 90 %.")
@@ -249,9 +256,10 @@ def ocho(m):
     m.figura("wf8", "Workflow del ejercicio 8.", 11, borde=False)
     m.pasos("Conecta `heart_disease.tab` a **Neighborhood Subset** y lee «En pocas palabras».",
             "Para probarlas, lleva *Preprocessor* a un **XNN** con «Su etiqueta (kNN normal)» y k = 10, y compáralo en Test "
-            "and Score con otro igual, sin él.",
-            "Ahora, el experimento. Añade **Randomize**, con *Classes* marcado y lo demás sin marcar, y conecta ahí otro "
-            "Neighborhood Subset.")
+            "and Score, con 10 en «Number of folds», con otro igual, sin él.",
+            "Ahora, el experimento. Añade **Randomize** después de File, y conecta ahí otro Neighborhood Subset.",
+            "En Randomize, marca *Classes* y nada más, lleva «Shuffled rows» hasta *All* (100 %) y marca «Replicable "
+            "shuffling».")
     m.figura("e8_curva", "Con los datos de verdad. La curva roja está muy por encima de las grises.", 13.5)
     m.recuadro("observa", [
         "Se quedan **[[e8_n]] de las 13**: [[e8_cuales]].",
@@ -278,8 +286,9 @@ def nueve(m):
     m.pasos("Conecta `heart_disease.tab` a **Neighborhood Features**.",
             "Ordena la tabla: ¿qué columna dice más ella sola?",
             "Lleva *Preprocessor* a un **Tree**, llámalo Tree, new columns, y compáralo con otro sin él en Test and "
-            "Score, con los datos de File.",
-            "Repite con las clases barajadas: pon **Randomize** después de File.")
+            "Score, con los datos de File y 10 en «Number of folds».",
+            "Repite con las clases barajadas: pon **Randomize** después de File. En Randomize, marca *Classes* y nada más, lleva «Shuffled rows» hasta *All* (100 %) y marca «Replicable "
+            "shuffling».")
     m.figura("e9_columnas", "Las [[e9_nuevas]] columnas nuevas, en rojo, y las que ya había.", 13.5)
     m.tabla(["Datos", "AUC del árbol solo", "AUC con las columnas"], [
         ["Los de verdad", "[[e9_solo]]", "[[e9_con]]"],
@@ -287,8 +296,8 @@ def nueve(m):
     m.recuadro("observa", [
         "**Una columna nueva dice más ella sola que cualquiera de las de siempre.** Es normal: resume 13 variables.",
         "Y, aun así, el árbol mejora poco. Lo que dice ya se podía sacar de las otras.",
-        "**Con las clases barajadas no sale nada**, ni con columnas ni sin ellas: todo se queda cerca de 0,5. Es la prueba de que las "
-        "columnas no chivan la respuesta. Hazla siempre que añadas columnas tuyas calculadas con la clase."])
+        "**Con las clases barajadas no sale nada**, ni con columnas ni sin ellas: todo se queda cerca de 0,5. Es la prueba de que, "
+        "con estos datos, las columnas no chivan la respuesta. Hazla siempre que añadas columnas tuyas calculadas con la clase."])
     m.recuadro("atencion", "Si llevas la salida *Data* a Test and Score, sale [[e9_trampa]]. Aquí la cifra se parece a la buena, "
                "pero no te fíes: las columnas de cada fila de prueba se han calculado con las clases de todas las demás. Con "
                "otros datos la diferencia puede ser grande. Usa siempre el Preprocessor.")

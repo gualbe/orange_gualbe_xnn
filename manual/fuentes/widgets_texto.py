@@ -297,9 +297,10 @@ def columnas(m):
         "justo su voto, y lo que falta dice su clase. Un árbol lo aprende y parece un genio. Por eso las filas se reparten en "
         "cinco partes:", junto=True)
     m.figura("partes", "Las columnas de cada fila se calculan con filas de otras partes.", borde=False)
-    m.recuadro("atencion", "**Varias filas del mismo sujeto** (un paciente medido varios días). Las columnas ya no delatan la "
-               "clase, pero tampoco ayudan: con 5 filas casi iguales por sujeto, el AUC de un árbol pasó de "
-               "[[m_sujetos5]]; con 8, de [[m_sujetos8]]. Y si un sujeto está a la vez en el entrenamiento y en la prueba, "
+    m.recuadro("atencion", "**Varias filas del mismo sujeto** (un paciente medido varios días). Las columnas todavía delatan un "
+               "poco la clase: sin nada que aprender, un árbol sacó de ellas un AUC de [[m_fuga2]] con dos filas casi iguales "
+               "por sujeto, y de [[m_fuga_mas]] con más; 0,5 es nada. Y no ayudan: con dos filas, el AUC de un árbol pasó de "
+               "[[m_sujetos2]]; con 8, de [[m_sujetos8]]. Además, si un sujeto está a la vez en el entrenamiento y en la prueba, "
                "cualquier modelo parece mejor de lo que es. Deja una fila por sujeto, o prueba dejando fuera sujetos enteros: "
                "en Test and Score, «Cross validation by feature».", titulo="Medidas repetidas")
     cuando(m, "Para entender una tabla, y para la regresión logística: sus probabilidades mejoran (Brier, de "

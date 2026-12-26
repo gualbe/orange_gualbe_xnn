@@ -20,6 +20,7 @@ def _medidas():
     """Las medidas de assets/medir_*.py, con nombres cortos."""
     lee = lambda n: json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests",
                                                 "datos", "medidas_%s.json" % n), encoding="utf-8"))
+    pon2 = lambda v: ("%.2f" % v).replace(".", ",")  # noqa: E731
     pon3, tanto = (lambda v: ("%.3f" % v).replace(".", ",")), (lambda v, d=1: ("%.*f %%" % (d, 100 * v)).replace(".", ","))
     out, m = {}, lee("mejoras")
     formas = {"solo": "solo", "etiquetas": "etiquetas", "columnas": "columnas", "pesos": "pesos",
@@ -58,7 +59,10 @@ def _medidas():
     out["m_azar_falsas"] = tanto(max(c["azar"] for c in a["subconjunto"].values()), 0)
     out["m_azar_60"] = tanto(a["subconjunto"]["60x12"]["senal"], 0)
     out["m_azar_30"] = tanto(a["subconjunto"]["30x5"]["senal"], 0)
-    for n in (3, 5, 8, 14):
+    fuga = {int(k): c["fuga"] for k, c in a["sujetos"].items()}
+    out["m_fuga2"] = pon2(fuga.pop(2))
+    out["m_fuga_mas"] = "%s a %s" % (pon2(min(fuga.values())), pon2(max(fuga.values())))
+    for n in (2, 3, 5, 8, 14):
         out["m_sujetos%d" % n] = " → ".join(pon3(a["sujetos"][str(n)][k]) for k in ("solo", "columnas"))
     return out
 

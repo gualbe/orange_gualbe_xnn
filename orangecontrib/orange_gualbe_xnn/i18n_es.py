@@ -388,6 +388,8 @@ ES = {
     "They seem to do better than all of them, but choosing among many already gives that much.":
         "Parecen ir mejor que todas, pero solo por elegir entre muchas ya sale una ventaja así.",
     "They do not reach what all of them give together.": "No llegan a lo que dan todas juntas.",
+    "None is left over: with fewer, the merit drops.": "No sobra ninguna: con menos, el mérito baja.",
+    "These are all the variables: none is left out.": "Son todas las variables: no se queda fuera ninguna.",
     "They do as well as all of them, with fewer variables.":
         "Valen tanto como todas, con menos variables.",
     "They do better than all of them: the others blur the neighborhoods.":
