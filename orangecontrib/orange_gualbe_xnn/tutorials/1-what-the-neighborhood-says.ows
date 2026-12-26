@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Extended Nearest Neighbors 1: what the neighborhood says" description="The four widgets with the iris data: the map of the classes, a row and its neighbors, the doubtful rows and the model. / Los cuatro widgets con los datos iris: el mapa de las clases, una fila y sus vecinos, las filas dudosas y el modelo.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(110, 260)" />
+		<node id="1" name="Class Space" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owclassspace.OWClassSpace" project_name="orange_gualbe_xnn" version="" title="Class Space" position="(330, 130)" />
+		<node id="2" name="Neighborhood Explorer" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owneighborhoodexplorer.OWNeighborhoodExplorer" project_name="orange_gualbe_xnn" version="" title="Neighborhood Explorer" position="(570, 130)" />
+		<node id="3" name="Row Reliability" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owrowreliability.OWRowReliability" project_name="orange_gualbe_xnn" version="" title="Row Reliability" position="(330, 300)" />
+		<node id="4" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Rows to review" position="(570, 300)" />
+		<node id="5" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="XNN" position="(330, 470)" />
+		<node id="6" name="Predictions" qualified_name="Orange.widgets.evaluate.owpredictions.OWPredictions" project_name="Orange3" version="" title="Predictions" position="(570, 470)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="2" source_node_id="0" sink_node_id="3" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="3" source_node_id="3" sink_node_id="4" source_channel="Doubtful Data" sink_channel="Data" enabled="true" source_channel_id="doubtful" sink_channel_id="data" />
+		<link id="4" source_node_id="0" sink_node_id="5" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="5" source_node_id="5" sink_node_id="6" source_channel="Model" sink_channel="Predictors" enabled="true" source_channel_id="model" sink_channel_id="predictors" />
+		<link id="6" source_node_id="0" sink_node_id="6" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(20, 20, 250, 190)" font-family="Helvetica" font-size="14">Open Class Space. Setosa is alone in its corner; the other two share a side. Point at a row to see its neighbors.
+
+Abre Class Space. Setosa está sola en su vértice; las otras dos comparten un lado. Señala una fila para ver sus vecinos.</text>
+		<text id="1" type="text/plain" rect="(670, 60, 360, 180)" font-family="Helvetica" font-size="14">Row 71 is a versicolor, but the closest one is a virginica. In Neighborhood Explorer you can see who votes what and which variable keeps them apart.
+
+La fila 71 es una versicolor, pero la más cercana es una virginica. En Neighborhood Explorer se ve quién vota qué y qué variable las separa.</text>
+		<text id="2" type="text/plain" rect="(670, 260, 360, 150)" font-family="Helvetica" font-size="14">3 rows are surrounded by another class: all of them virginica. It is a hint, not a proof.
+
+Hay 3 filas rodeadas de otra clase, las tres virginica. Es un indicio, no una prueba.</text>
+		<text id="3" type="text/plain" rect="(670, 430, 360, 190)" font-family="Helvetica" font-size="14">XNN chooses k by itself and shows ordinary kNN in the same chart. Predictions uses the rows it was trained with: the next example measures it properly.
+
+XNN elige k él solo y enseña el kNN normal en el mismo gráfico. Predictions usa las filas con las que aprendió: el ejemplo siguiente lo mide bien.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVRgEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwIaXJpcy50YWKUjAV0
+aXRsZZRoCowFc2hlZXSUaAqMC2ZpbGVfZm9ybWF0lE51YmGMC3JlY2VudF91cmxzlF2UjBNzYXZl
+ZFdpZGdldEdlb21ldHJ5lE6MC3NoZWV0X25hbWVzlH2UjAZzb3VyY2WUSwCMA3VybJRoCowNZG9t
+YWluX2VkaXRvcpR9lIwLX192ZXJzaW9uX1+USwGMEGNvbnRleHRfc2V0dGluZ3OUXZR1Lg==
+</properties>
+		<properties node_id="1" format="literal">{'auto_apply': True, 'by_distance': False, 'chosen': None, 'controlAreaVisible': True, 'focus': '', 'form': 'neighbors', 'k': 10, 'metric_key': 'euclidean', 'own_percent': 50, 'savedWidgetGeometry': None, 'scaling_key': 'std', '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'auto_apply': True, 'by_distance': False, 'controlAreaVisible': True, 'k': 10, 'metric_key': 'euclidean', 'position': 70, 'savedWidgetGeometry': None, 'scaling_key': 'std', '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'auto_apply': True, 'by_hand': None, 'controlAreaVisible': True, 'k': 10, 'metric_key': 'euclidean', 'savedWidgetGeometry': None, 'scaling_key': 'std', 'show_rows': 'wrong', 'take_borderline': False, 'take_outliers': False, 'take_rare': True, 'take_wrong': False, 'threshold': 60, '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+		<properties node_id="5" format="literal">{'by_distance': False, 'choose_by': 'quadratic', 'controlAreaVisible': True, 'given_name': '', 'k_mode': 'auto', 'k_most': 30, 'k_value': 5, 'label': 'extended', 'metric_key': 'euclidean', 'own_percent': 50, 'profile_k': 10, 'savedWidgetGeometry': None, 'scaling_key': 'std', '__version__': 1}</properties>
+		<properties node_id="6" format="literal">{'controlAreaVisible': True, 'savedWidgetGeometry': None, 'selection': [], 'show_scores': True, 'score_table': {'show_score_hints': {'Model_': True, 'Train_': False, 'Test_': False, 'CA': True, 'PrecisionRecallFSupport': True, 'TargetScore': True, 'Precision': True, 'Recall': True, 'F1': True, 'AUC': True, 'LogLoss': False, 'Specificity': False, 'MatthewsCorrCoefficient': True, 'MSE': True, 'RMSE': True, 'MAE': True, 'MAPE': True, 'SMAPE': True, 'R2': True, 'CVRMSE': False, 'ClusteringScore': True, 'Silhouette': True, 'AdjustedMutualInfoScore': True}}, '__version__': 3, 'context_settings': []}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

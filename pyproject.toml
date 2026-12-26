@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orange_gualbe_xnn"
+version = "0.1.0"
+description = "Extended nearest neighbors (XNN) for Orange: what the neighborhood of each row says about its class."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    {name = "Gualberto Asencio Cortés", email = "gualbe@gmail.com"},
+]
+keywords = [
+    "Orange Data Mining", "orange3 add-on", "nearest neighbors", "kNN",
+    "extended nearest neighbors", "class profile", "data quality", "label noise",
+    "instance hardness", "vecinos más próximos",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Natural Language :: English",
+    "Natural Language :: Spanish",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "Orange3>=3.32.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/gualbe/orange_gualbe_xnn"
+Repository = "https://github.com/gualbe/orange_gualbe_xnn"
+Issues = "https://github.com/gualbe/orange_gualbe_xnn/issues"
+
+[project.entry-points."orange3.addon"]
+orange_gualbe_xnn = "orangecontrib.orange_gualbe_xnn"
+
+[project.entry-points."orange.widgets"]
+"Extended Nearest Neighbors" = "orangecontrib.orange_gualbe_xnn.widgets"
+
+[project.entry-points."orange.widgets.tutorials"]
+exampletutorials = "orangecontrib.orange_gualbe_xnn.tutorials"
+
+[project.entry-points."orange.canvas.help"]
+intersphinx = "orangecontrib.orange_gualbe_xnn.widgets:WIDGET_HELP_PATH"
+
+[tool.setuptools.packages.find]
+include = ["orangecontrib*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"orangecontrib.orange_gualbe_xnn.widgets" = ["icons/*.svg"]
+"orangecontrib.orange_gualbe_xnn.tutorials" = ["*.ows"]
+"orangecontrib.orange_gualbe_xnn" = ["_help/html/**/*"]

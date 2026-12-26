@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo con los metadatos de este fichero."
+type: software
+title: "orange_gualbe_xnn"
+abstract: "Extended nearest neighbors (XNN) for Orange: a map of the classes, a neighborhood explorer, a nearest neighbors model and the reliability of each row"
+authors:
+  - family-names: "Asencio Cortés"
+    given-names: "Gualberto"
+version: "0.1.0"
+date-released: "2026-12-26"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/gualbe/orange_gualbe_xnn"
+url: "https://pypi.org/project/orange-gualbe-xnn/"
+keywords:
+  - "Orange Data Mining"
+  - "orange3 add-on"
+  - "nearest neighbors"
+  - "kNN"
+  - "extended nearest neighbors"
+  - "class profile"
+  - "data quality"
+  - "label noise"
+  - "instance hardness"
+  - "vecinos más próximos"
