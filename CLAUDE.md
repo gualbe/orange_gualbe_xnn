@@ -29,7 +29,7 @@ Petición 2026-12-26-xnn-alta. **El diseño y los fallos comprobados de la base 
 Por defecto, mientras el usuario no diga otra cosa (propuesto por la coordinadora):
 
 - **Publicar (repo, push, PyPI, release, Zenodo, GitHub Pages) e instalar en las apps exige su permiso expreso, versión a
-  versión.** Aún no lo ha dado.
+  versión.** Dado el 2026-12-26 para el repo público y la web; publicar la 0.1.0 e instalarla, aún no.
 - Bilingüe EN/ES como green, fund y eqp: nombres de widgets, categoría y señales fijos en inglés; el resto, con `i18n.tr()`.
 - **Autor único, el usuario.** El artículo de 2003 se cita solo como bibliografía, con sus firmantes, donde se explica el
   método. Sin correos ni otros datos personales.
