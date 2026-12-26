@@ -172,10 +172,10 @@ EJEMPLOS = [
                     "rows, and which rows to answer. / Un árbol solo, uno que aprende lo que dice el vecindario y "
                     "uno para cada grupo de filas, y a qué filas contestar.",
         nodos={
-            "datos": ("OWFile", None, (110, 300), datos_de_orange("heart_disease.tab")),
-            "arbol": ("OWTreeLearner", "Tree", (110, 120), {}),
-            "mejor": ("OWEnhancedLearner", None, (330, 120), {"given_name": "Extended labels"}),
-            "grupos": ("OWSubproblemLearner", None, (330, 300), {"given_name": "By groups"}),
+            "datos": ("OWFile", None, (110, 290), datos_de_orange("heart_disease.tab")),
+            "arbol": ("OWTreeLearner", "Tree", (110, 150), {}),
+            "mejor": ("OWEnhancedLearner", None, (330, 60), {"given_name": "Extended labels"}),
+            "grupos": ("OWSubproblemLearner", None, (330, 370), {"given_name": "By groups"}),
             "prueba": ("OWTestAndScore", None, (560, 210), {"n_folds": 3}),
             "seguro": ("OWSupportConfidence", None, (760, 210), {"model_name": "By groups"}),
             "mirar": ("OWTable", "To a doctor", (960, 210), {}),
@@ -190,7 +190,7 @@ EJEMPLOS = [
                  ("grupos", "Learner", "prueba", "Learner"),
                  ("prueba", "Evaluation Results", "seguro", "Evaluation Results"),
                  ("seguro", "Doubtful Data", "mirar", "Data")],
-        notas=[(420, 380, 420, 190, en_es(
+        notas=[(440, 350, 420, 190, en_es(
                     "The tree alone gets an AUC of 0.71; the one that learns what the neighborhood says and the one "
                     "with a tree for each group, 0.82. The accuracy hardly changes: what improves are the "
                     "probabilities. Open both widgets to see the comparison.",
@@ -209,13 +209,13 @@ EJEMPLOS = [
                     "dicen los vecinos, probadas sin hacer trampa.",
         nodos={
             "datos": ("OWFile", None, (110, 300), datos_de_orange("heart_disease.tab")),
-            "elige": ("OWNeighborhoodSubset", None, (320, 130), {}),
-            "columnas": ("OWNeighborhoodFeatures", None, (320, 300), {}),
-            "pocas": ("OWXNN", "kNN, chosen", (520, 90), {"given_name": "kNN, chosen", "label": "plain", "k_value": 10}),
+            "elige": ("OWNeighborhoodSubset", None, (320, 60), {}),
+            "columnas": ("OWNeighborhoodFeatures", None, (320, 400), {}),
+            "pocas": ("OWXNN", "kNN, chosen", (520, 80), {"given_name": "kNN, chosen", "label": "plain", "k_value": 10}),
             "todas": ("OWXNN", "kNN, all", (520, 190), {"given_name": "kNN, all", "label": "plain", "k_value": 10}),
-            "mas": ("OWTreeLearner", "Tree, new columns", (520, 300), {"learner_name": "Tree, new columns"}),
-            "arbol": ("OWTreeLearner", "Tree", (520, 400), {"learner_name": "Tree"}),
-            "prueba": ("OWTestAndScore", None, (750, 240), {"n_folds": 3}),
+            "mas": ("OWTreeLearner", "Tree, new columns", (520, 400), {"learner_name": "Tree, new columns"}),
+            "arbol": ("OWTreeLearner", "Tree", (520, 500), {"learner_name": "Tree"}),
+            "prueba": ("OWTestAndScore", None, (750, 300), {"n_folds": 3}),
         },
         enlaces=[("datos", "Data", "elige", "Data"),
                  ("datos", "Data", "columnas", "Data"),
@@ -230,10 +230,10 @@ EJEMPLOS = [
                     "with all the rows and testing afterwards would be cheating.",
                     "A los vecinos les bastan 6 de las 13 variables: el kNN saca un AUC de 0,89 con ellas y con todas. "
                     "El Preprocessor repite la búsqueda en cada partición, solo con las filas de entrenamiento. "
-                    "Elegir con todas las filas y probar después sería hacer trampa.")), (700, 380, 420, 170, en_es(
-                    "The new columns take the tree from 0.71 to 0.74: too little to be sure. A tree gains more with "
+                    "Elegir con todas las filas y probar después sería hacer trampa.")), (700, 410, 420, 170, en_es(
+                    "The new columns take the tree from 0.71 to 0.76: too little to be sure. A tree gains more with "
                     "Enhanced Learner, as in the previous example.",
-                    "Las columnas nuevas llevan el árbol de 0,71 a 0,74: muy poco para estar seguros. Un árbol gana más "
+                    "Las columnas nuevas llevan el árbol de 0,71 a 0,76: muy poco para estar seguros. Un árbol gana más "
                     "con Enhanced Learner, como en el ejemplo anterior."))]),
     dict(
         fichero="6-classes-in-pieces.ows",

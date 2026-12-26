@@ -25,9 +25,9 @@ Class Splitter
      one.
    - **All of them, into as many**: the same number of zones in each.
 
-   **Zones, at most** is the limit. A class is never split into more zones than one for every 10 of its rows.
-   The zones are found with k-means, always the same with the same **Seed**. When predicting, the probability
-   of a class is the sum of those of its zones.
+   **Zones, at most** is the limit. No zone has fewer than 10 rows: a smaller one is joined to the nearest, so
+   a class may end up with fewer zones than you ask for. The zones are found with k-means, always the same with
+   the same **Seed**. When predicting, the probability of a class is the sum of those of its zones.
 
    **The map** shows the rows from where they differ the most, each class in its color and each zone in its
    shade and shape. Click on a zone, in the map or in the table, to highlight it. **What sets it apart**: the
@@ -44,10 +44,10 @@ Class Splitter
    ==================== ======= ==================== ====================== ===============
    Model                Alone   Zones that are seen  To match the smallest  All into three
    ==================== ======= ==================== ====================== ===============
-   Tree                 85.3 %  85.1 % (2–4)         84.6 % (1–7) ✗         84.5 % (3–10)
-   Logistic regression  88.2 %  87.9 % (1–5)         87.6 % (3–6)           85.9 % (5–9)
-   Random forest        89.1 %  89.1 % (3–3)         88.9 % (7–4)           88.6 % (3–12)
-   Naive Bayes          83.4 %  84.5 % (7–0) ✓       85.8 % (9–2) ✓         81.8 % (9–6)
+   Tree                 85.3 %  85.1 % (2–4)         84.7 % (1–7)           84.6 % (4–9)
+   Logistic regression  88.2 %  87.9 % (1–5)         87.6 % (3–6)           86.2 % (5–9)
+   Random forest        89.1 %  89.1 % (3–3)         88.8 % (5–5)           88.8 % (4–10)
+   Naive Bayes          83.4 %  84.5 % (7–0) ✓       86.0 % (9–2) ✓         85.9 % (10–5)
    kNN                  84.0 %  84.0 % (0–0)         84.0 % (0–0)           84.0 % (0–0)
    ==================== ======= ==================== ====================== ===============
 
@@ -79,9 +79,10 @@ Class Splitter
    - **Las grandes, para igualar a la menor**: cada clase, en tantos trozos como veces contiene a la menor.
    - **Todas, en las mismas zonas**: el mismo número de zonas en cada una.
 
-   **Zonas, como mucho** es el límite. Una clase nunca se parte en más de una zona por cada 10 de sus filas.
-   Las zonas se buscan con k-medias, siempre las mismas con la misma **Semilla**. Al predecir, la probabilidad
-   de una clase es la suma de las de sus zonas.
+   **Zonas, como mucho** es el límite. Ninguna zona tiene menos de 10 filas: la que se quede en menos se junta
+   con la más cercana, así que una clase puede acabar en menos zonas de las que pides. Las zonas se buscan con
+   k-medias, siempre las mismas con la misma **Semilla**. Al predecir, la probabilidad de una clase es la suma
+   de las de sus zonas.
 
    **El mapa** enseña las filas desde donde más se diferencian, cada clase con su color y cada zona con su tono
    y su forma. Pulsa una zona, en el mapa o en la tabla, para destacarla. **En qué se distingue**: las
@@ -98,10 +99,10 @@ Class Splitter
    ==================== ======= ================= ======================== ==============
    Modelo               Solo    Zonas que se ven  Para igualar a la menor  Todas en tres
    ==================== ======= ================= ======================== ==============
-   Árbol                85,3 %  85,1 % (2–4)      84,6 % (1–7) ✗           84,5 % (3–10)
-   Regresión logística  88,2 %  87,9 % (1–5)      87,6 % (3–6)             85,9 % (5–9)
-   Bosque               89,1 %  89,1 % (3–3)      88,9 % (7–4)             88,6 % (3–12)
-   Naive Bayes          83,4 %  84,5 % (7–0) ✓    85,8 % (9–2) ✓           81,8 % (9–6)
+   Árbol                85,3 %  85,1 % (2–4)      84,7 % (1–7)             84,6 % (4–9)
+   Regresión logística  88,2 %  87,9 % (1–5)      87,6 % (3–6)             86,2 % (5–9)
+   Bosque               89,1 %  89,1 % (3–3)      88,8 % (5–5)             88,8 % (4–10)
+   Naive Bayes          83,4 %  84,5 % (7–0) ✓    86,0 % (9–2) ✓           85,9 % (10–5)
    kNN                  84,0 %  84,0 % (0–0)      84,0 % (0–0)             84,0 % (0–0)
    ==================== ======= ================= ======================== ==============
 

@@ -2,13 +2,13 @@
 <scheme version="2.0" title="Extended Nearest Neighbors 5: fewer variables, or new ones" description="The variables that are enough for the neighbors, and new columns with what the neighbors say, tested without cheating. / Las variables que bastan a los vecinos, y columnas nuevas con lo que dicen los vecinos, probadas sin hacer trampa.">
 	<nodes>
 		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(110, 300)" />
-		<node id="1" name="Neighborhood Subset" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owneighborhoodsubset.OWNeighborhoodSubset" project_name="orange_gualbe_xnn" version="" title="Neighborhood Subset" position="(320, 130)" />
-		<node id="2" name="Neighborhood Features" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owneighborhoodfeatures.OWNeighborhoodFeatures" project_name="orange_gualbe_xnn" version="" title="Neighborhood Features" position="(320, 300)" />
-		<node id="3" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="kNN, chosen" position="(520, 90)" />
+		<node id="1" name="Neighborhood Subset" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owneighborhoodsubset.OWNeighborhoodSubset" project_name="orange_gualbe_xnn" version="" title="Neighborhood Subset" position="(320, 60)" />
+		<node id="2" name="Neighborhood Features" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owneighborhoodfeatures.OWNeighborhoodFeatures" project_name="orange_gualbe_xnn" version="" title="Neighborhood Features" position="(320, 400)" />
+		<node id="3" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="kNN, chosen" position="(520, 80)" />
 		<node id="4" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="kNN, all" position="(520, 190)" />
-		<node id="5" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree, new columns" position="(520, 300)" />
-		<node id="6" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree" position="(520, 400)" />
-		<node id="7" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score" position="(750, 240)" />
+		<node id="5" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree, new columns" position="(520, 400)" />
+		<node id="6" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree" position="(520, 500)" />
+		<node id="7" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score" position="(750, 300)" />
 	</nodes>
 	<links>
 		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
@@ -27,9 +27,9 @@
 		<text id="0" type="text/plain" rect="(840, 60, 400, 220)" font-family="Helvetica" font-size="14">6 of the 13 variables are enough for the neighbors: kNN gets an AUC of 0.89 with them and with all. The Preprocessor repeats the search in each fold, only with the training rows. Choosing with all the rows and testing afterwards would be cheating.
 
 A los vecinos les bastan 6 de las 13 variables: el kNN saca un AUC de 0,89 con ellas y con todas. El Preprocessor repite la búsqueda en cada partición, solo con las filas de entrenamiento. Elegir con todas las filas y probar después sería hacer trampa.</text>
-		<text id="1" type="text/plain" rect="(700, 380, 420, 170)" font-family="Helvetica" font-size="14">The new columns take the tree from 0.71 to 0.74: too little to be sure. A tree gains more with Enhanced Learner, as in the previous example.
+		<text id="1" type="text/plain" rect="(700, 410, 420, 170)" font-family="Helvetica" font-size="14">The new columns take the tree from 0.71 to 0.76: too little to be sure. A tree gains more with Enhanced Learner, as in the previous example.
 
-Las columnas nuevas llevan el árbol de 0,71 a 0,74: muy poco para estar seguros. Un árbol gana más con Enhanced Learner, como en el ejemplo anterior.</text>
+Las columnas nuevas llevan el árbol de 0,71 a 0,76: muy poco para estar seguros. Un árbol gana más con Enhanced Learner, como en el ejemplo anterior.</text>
 	</annotations>
 	<thumbnail />
 	<node_properties>

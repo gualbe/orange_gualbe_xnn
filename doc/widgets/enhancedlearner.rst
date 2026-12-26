@@ -37,15 +37,15 @@ Enhanced Learner
    **What to expect.** AUC, measured in 15 data sets with 10-fold cross-validation repeated 3 times, everything
    computed inside the training:
 
-   ==================== ====== ================ ============== ===============
-   Model                Alone  Extended labels  More columns   Weights
-   ==================== ====== ================ ============== ===============
-   Tree                 0.832  0.888 (15–0) ✓   0.829 (6–8)    0.822 (6–8)
-   Logistic regression  0.909  0.909 (6–8)      0.916 (8–6)    0.908 (5–7)
-   Random forest        0.902  0.913 (9–5)      0.900 (8–6)    0.900 (7–7)
-   Naive Bayes          0.907  0.906 (4–10) ✗   0.914 (8–5)    0.900 (4–10) ✗
-   kNN                  0.846  0.861 (14–0) ✓   0.849 (9–4) ✓  0.829 (1–12) ✗
-   ==================== ====== ================ ============== ===============
+   ==================== ====== ================ ============= ===============
+   Model                Alone  Extended labels  More columns  Weights
+   ==================== ====== ================ ============= ===============
+   Tree                 0.832  0.888 (15–0) ✓   0.832 (6–8)   0.822 (6–8)
+   Logistic regression  0.909  0.909 (6–8)      0.916 (7–7)   0.908 (5–7)
+   Random forest        0.902  0.913 (9–5)      0.899 (7–7)   0.901 (9–5)
+   Naive Bayes          0.907  0.906 (4–10)     0.914 (8–5)   0.900 (4–10) ✗
+   kNN                  0.846  0.861 (14–0) ✓   0.849 (8–5)   0.829 (1–12) ✗
+   ==================== ====== ================ ============= ===============
 
    In parentheses, in how many of the 15 data sets it does better and worse than the model alone. ✓ and ✗: the
    difference is unlikely to be luck (Wilcoxon test, p < 0.05); there are many comparisons, so one or two may
@@ -87,15 +87,15 @@ Enhanced Learner
    **Qué esperar.** AUC, medido en 15 conjuntos con validación cruzada de 10 repetida 3 veces, con todo
    calculado dentro del entrenamiento:
 
-   ==================== ====== ===================== ============== ===============
-   Modelo               Solo   Etiquetas extendidas  Más columnas   Pesos
-   ==================== ====== ===================== ============== ===============
-   Árbol                0,832  0,888 (15–0) ✓        0,829 (6–8)    0,822 (6–8)
-   Regresión logística  0,909  0,909 (6–8)           0,916 (8–6)    0,908 (5–7)
-   Bosque               0,902  0,913 (9–5)           0,900 (8–6)    0,900 (7–7)
-   Naive Bayes          0,907  0,906 (4–10) ✗        0,914 (8–5)    0,900 (4–10) ✗
-   kNN                  0,846  0,861 (14–0) ✓        0,849 (9–4) ✓  0,829 (1–12) ✗
-   ==================== ====== ===================== ============== ===============
+   ==================== ====== ===================== ============= ===============
+   Modelo               Solo   Etiquetas extendidas  Más columnas  Pesos
+   ==================== ====== ===================== ============= ===============
+   Árbol                0,832  0,888 (15–0) ✓        0,832 (6–8)   0,822 (6–8)
+   Regresión logística  0,909  0,909 (6–8)           0,916 (7–7)   0,908 (5–7)
+   Bosque               0,902  0,913 (9–5)           0,899 (7–7)   0,901 (9–5)
+   Naive Bayes          0,907  0,906 (4–10)          0,914 (8–5)   0,900 (4–10) ✗
+   kNN                  0,846  0,861 (14–0) ✓        0,849 (8–5)   0,829 (1–12) ✗
+   ==================== ====== ===================== ============= ===============
 
    Entre paréntesis, en cuántos de los 15 conjuntos va mejor y peor que el modelo solo. ✓ y ✗: es difícil que
    la diferencia sea suerte (prueba de Wilcoxon, p < 0,05); hay muchas comparaciones, así que alguna aún podría

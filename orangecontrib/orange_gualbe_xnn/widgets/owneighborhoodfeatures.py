@@ -22,7 +22,7 @@ from ..core.tables import add_metas, number as number_var
 from ..core.tells import tells
 from ..i18n import LocalizedError, LocalizedMessage, tr
 from ._base import DISTANCE_RULES, XnnWidget, feed
-from ._common import (BLUE, GREY, RED, Note, NumberAxis, boolean, class_colors, dot, esc, is_dark, legible, num,
+from ._common import (BLUE, GREY, RED, Note, NumberAxis, boolean, brief, class_colors, dot, esc, is_dark, legible, num,
                       number, plot, sanitize_settings)
 from ._table import Column, Table
 
@@ -73,10 +73,10 @@ def _own_columns(r, near, var):
     """Lo que mira la clase de la propia fila: solo a las metas."""
     names = [var.values[c] for c in near.classes]
     share = np.full(len(r.y), np.nan)
-    first = len(r.source.domain.attributes)
+    votes = near(r.source, alone=True)
     for i, y in enumerate(r.y):
         if np.isfinite(y) and r.var.values[int(y)] in names:
-            share[i] = r.x[i, first + names.index(r.var.values[int(y)])]
+            share[i] = votes[i, names.index(r.var.values[int(y)])]
     return [(number_var("XNN Own Share"), share), (DiscreteVariable("XNN Row Type", values=TYPES), types_of(share))]
 
 
@@ -300,13 +300,19 @@ class OWNeighborhoodFeatures(XnnWidget):
         attribute = r.data.domain.attributes[j]
         x = dense(r.data.X)[:, j]
         ok = np.isfinite(x)
-        bottom.setLabel(esc(attribute.name))
+        bottom.setLabel(esc(brief(attribute.name)))
+        if not ok.any():
+            for a in (bottom, left):
+                a.setStyle(showValues=False)
+            left.setLabel("")
+            v.set_heading(tr("This column has no values"))
+            return
         dark = is_dark(self)
-        if r.var is None or not ok.any():
+        if r.var is None:
             groups = [(np.ones(len(x), bool), RED, None)]
         elif not r.var.is_discrete:
             v.addItem(pg.ScatterPlotItem(x[ok], r.y[ok], size=5, pen=None, brush=pg.mkBrush(63, 120, 184, 110)))
-            left.setLabel(esc(r.var.name))
+            left.setLabel(esc(brief(r.var.name)))
             self._range(x[ok], r.y[ok & np.isfinite(r.y)])
             v.set_heading(tr("Each point is a row"))
             return
@@ -339,7 +345,7 @@ class OWNeighborhoodFeatures(XnnWidget):
                 high = max(high, share.max())
             v.setXRange(edges[0], edges[-1], padding=.02)
         v.setYRange(0, high * 1.06 or 1, padding=0)
-        v.set_heading(" &nbsp; ".join("%s&nbsp;%s" % (dot(c), esc(t if len(t) <= 24 else t[:23] + "…"))
+        v.set_heading(" &nbsp; ".join("%s&nbsp;%s" % (dot(c), esc(brief(t, 24)))
                                       for _, c, t in groups if t is not None)
                       + (" …" if r.var is not None and 1 < MOST_DRAWN == len(groups) < len(r.present) else ""))
 
@@ -378,8 +384,9 @@ class OWNeighborhoodFeatures(XnnWidget):
                 old = int(np.argmax(r.tells[:first]))
                 text += " " + tr("Of those it had, {} ({}).").format(esc(names[old]), num(r.tells[old], 2))
             out.append(text)
-        out.append(tr("No row counts itself among its neighbors. To test a model with them, give it the "
-                      "Preprocessor: with this table, the test rows would have helped to compute the others."))
+        out.append(tr("So as not to give its class away, each row is measured with the rows of the other four fifths of "
+                      "the table. To test a model with these columns, give it the Preprocessor: with this table, the "
+                      "test rows would have helped to compute the others."))
         return out
 
     # -- salidas

@@ -148,7 +148,7 @@ def comprueba_contenido():
 
     v = notas(columnas, "Test and Score")
     check([round(v[n][1], 2) for n in ("kNN, all", "kNN, chosen", "Tree", "Tree, new columns")]
-          == [.89, .89, .71, .74], f"5: AUC 0,89 con todas y con las elegidas; el árbol, de 0,71 a 0,74 {v}")
+          == [.89, .89, .71, .76], f"5: AUC 0,89 con todas y con las elegidas; el árbol, de 0,71 a 0,76 {v}")
     check(nodo(columnas, "Neighborhood Subset").kept() == 6, "5: 6 variables de 13")
 
     v = notas(trozos, "Test and Score")

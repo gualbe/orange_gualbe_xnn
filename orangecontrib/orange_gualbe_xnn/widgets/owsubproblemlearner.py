@@ -159,7 +159,7 @@ class OWSubproblemLearner(GroupsWidget):
             if not var.is_discrete:
                 return short(y.mean())
             count = np.bincount(y.astype(int), minlength=len(var.values)) / len(y)
-            return ", ".join("%s: %s" % (var.values[c], percent(count[c]))
+            return ", ".join("%s:\u00a0%s" % (var.values[c], percent(count[c]))
                              for c in np.argsort(-count, kind="stable")[:2] if count[c] > 0)
         columns = [Column(tr("Group"), self._group_name, ink=lambda i: colors[i]),
                    Column(tr("Rows"), lambda i: num(look.rows[i], 0), bar=lambda i: look.rows[i] / most,

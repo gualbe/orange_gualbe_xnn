@@ -300,7 +300,9 @@ ES = {
     "{} classes are split:": "Se parten {} clases:",
     "not split": "sin partir",
     "they are of similar sizes.": "tienen tamaños parecidos.",
-    "there would be fewer than {} rows in each zone.": "quedarían menos de {} filas en cada zona.",
+    "some zone would have fewer than {} rows.": "alguna zona tendría menos de {} filas.",
+    "Not all of them reach {} zones: one with fewer than {} rows is joined to the nearest.":
+        "No todas llegan a {} zonas: la que tendría menos de {} filas se junta con la más cercana.",
     "{} into {}": "{} en {}",
     "and {} more": "y {} más",
     "the other classes": "las demás clases",
@@ -329,8 +331,13 @@ ES = {
     "There are no rows.": "No hay filas.",
     "Data and Reference Data have no variables in common.":
         "Data y Reference Data no tienen variables en común.",
-    "No row counts itself among its neighbors. To test a model with them, give it the Preprocessor: with this table, the test rows would have helped to compute the others.":
-        "Ninguna fila se cuenta entre sus vecinos. Para probar un modelo con ellas, dale el Preprocessor: con esta tabla, las filas de prueba habrían ayudado a calcular las demás.",
+    "So as not to give its class away, each row is measured with the rows of the other four fifths of the table. To test a model with these columns, give it the Preprocessor: with this table, the test rows would have helped to compute the others.":
+        "Para no delatar su clase, cada fila se mide con las de las otras cuatro quintas partes de la tabla. Para probar un modelo con estas columnas, dale el Preprocessor: con esta tabla, las filas de prueba habrían ayudado a calcular las demás.",
+    "This column has no values": "Esta columna no tiene valores",
+    "How near each class is can only be measured with a categorical target.":
+        "Lo cerca que está cada clase solo se puede medir con un objetivo de categorías.",
+    "Weights need a categorical target. Choose another way of helping.":
+        "Los pesos necesitan un objetivo de categorías. Elige otra forma de ayudar.",
     "There are only {} rows, so the number of neighbors is lowered to {}: with more, the class would be "
     "given away.":
         "Solo hay {} filas, así que los vecinos se bajan a {}: con más, se delataría la clase.",
@@ -373,10 +380,13 @@ ES = {
     "left out": "quedan fuera",
     "Connect data with a target to look for its variables. The Preprocessor is already available.":
         "Conecta datos con un objetivo para buscar sus variables. El Preprocessor ya está disponible.",
-    "With all of them, {}. Looking for them with the classes shuffled, {}.":
-        "Con todas, {}. Buscándolas con las clases barajadas, {}.",
-    "There is hardly any difference with chance: these variables say little about the target.":
-        "Apenas hay diferencia con el azar: estas variables dicen poco del objetivo.",
+    "With all of them, {}.": "Con todas, {}.",
+    "Looking for them with the classes shuffled {} times, {} on average: to be trusted, more than {} is needed.":
+        "Buscándolas con las clases barajadas {} veces, {} de media: para fiarse hace falta más de {}.",
+    "This could be chance: with these rows, the variables do not show that they say anything about the target.":
+        "Puede ser azar: con estas filas no se ve que las variables digan algo del objetivo.",
+    "They seem to do better than all of them, but choosing among many already gives that much.":
+        "Parecen ir mejor que todas, pero solo por elegir entre muchas ya sale una ventaja así.",
     "They do not reach what all of them give together.": "No llegan a lo que dan todas juntas.",
     "They do as well as all of them, with fewer variables.":
         "Valen tanto como todas, con menos variables.",

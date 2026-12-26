@@ -11,8 +11,12 @@ clase numérica es 1 menos el error cuadrático partido por la varianza.
 **Búsqueda.** De una en una, la que más mérito da con las que ya están. Kohavi, R. y John, G. H. (1997).
 Wrappers for feature subset selection. Artificial Intelligence 97, 273-324.
 
-**Referencia.** Buscando entre muchas variables siempre sale algo: la misma búsqueda con las clases
-barajadas dice cuánto mérito se encuentra donde no hay nada.
+**Referencia.** Buscando entre muchas variables siempre sale algo, y más con pocas filas: la misma
+búsqueda con las clases barajadas dice cuánto mérito se encuentra donde no hay nada. Con pocas filas el
+azar da más tumbos, pero cada vuelta cuesta poco, así que se dan más. Lo encontrado tiene que pasar de lo
+que daría una vuelta más, con un 97,5 % de seguridad: la media de las vueltas más t veces su desviación
+típica por √(1 + 1/vueltas), que es el límite de predicción de una observación nueva. Y para decir que
+unas pocas van mejor que todas, la ventaja tiene que pasar de la que sale así al barajar.
 
 Con muchas filas la búsqueda usa una muestra. La distancia de un conjunto es la suma de lo que pone
 cada variable, así que probar una más solo cuesta sumar la suya.
@@ -21,6 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from scipy.spatial.distance import cdist
+from scipy.stats import t as student
 
 from Orange.data import Domain
 from Orange.preprocess.preprocess import Preprocess
@@ -33,8 +38,10 @@ from .space import COSINE, EUCLIDEAN, GAP, GOWER, STD, Space, dense
 
 #: Filas de la muestra, candidatas que siguen tras la primera vuelta y pasos sin mejorar
 SAMPLE, CANDIDATES, PATIENCE = 1500, 40, 3
-#: Vueltas con las clases barajadas
-TIMES = 3
+#: Vueltas con las clases barajadas, las menos y las más, y seguridad que se pide para fiarse
+TIMES, MOST_TIMES, SURE = 3, 30, .975
+#: Parte del camino hasta el mérito 1 que hay que hacer para que merezca la pena decirlo
+WORTH = .05
 #: Un conjunto menor vale si no pierde más que esto
 ENOUGH = .002
 MOST_KEPT = 600_000_000             # bytes de distancias que se guardan
@@ -76,6 +83,7 @@ class Merit:
         self.columns = [np.flatnonzero(self.space.owner == j) for j in range(len(self.names))]
         self.k = max(min(int(k), (len(y) - 1) // 2), 1)
         self.h = self.targets(y)
+        self._whole = None
         self._kept, self._most = {}, max(int(MOST_KEPT / (4 * len(y) ** 2)), 1)
 
     def targets(self, y):
@@ -132,11 +140,14 @@ class Merit:
         loss = ((p / k - h) ** 2).sum(axis=1).mean()
         return 1 - float(loss) / (2 if self.discrete else 1)
 
-    def everything(self):
-        state = EMPTY
-        for j in range(len(self.names)):
-            state = self.add(state, j)
-        return self.score(self.distances(state))
+    def everything(self, h=None):
+        """El mérito de todas las variables."""
+        if self._whole is None:
+            state = EMPTY
+            for j in range(len(self.names)):
+                state = self.add(state, j)
+            self._whole = self.distances(state)
+        return self.score(self._whole, h)
 
 
 class Path:
@@ -194,17 +205,39 @@ class Subsets:
         with ThreadPoolExecutor(WORKERS) as pool:
             self.path = search(m, None, most, PATIENCE, should_stop, lambda v: progress(.4 * v), pool)
             self.all = m.everything()
-            rng, self.shuffled = np.random.default_rng(seed), []
-            for i in range(TIMES):
+            rng, self.shuffled, self.shuffled_all = np.random.default_rng(seed), [], []
+            times = int(np.clip(5e6 / len(m.y) ** 2, TIMES, MOST_TIMES))
+            for i in range(times):
                 h = m.h[rng.permutation(len(m.h))]
                 self.shuffled.append(search(m, h, len(self.path.order), PATIENCE, should_stop,
-                                            lambda v, i=i: progress(.4 + .6 * (i + v) / TIMES), pool))
+                                            lambda v, i=i: progress(.4 + .6 * (i + v) / times), pool))
+                self.shuffled_all.append(m.everything(h))
         #: contestar siempre lo mismo
         self.dull = 1 - float(((m.h - m.h.mean(axis=0)) ** 2).sum(axis=1).mean()) / (2 if m.discrete else 1)
 
     def by_chance(self):
         """El mejor mérito encontrado con las clases barajadas, de media."""
         return float(np.mean([max(p.merit) for p in self.shuffled]))
+
+    def needed(self):
+        """El mérito desde el que no parece cosa del azar."""
+        chance = self.by_chance()
+        return max(beyond([max(p.merit) for p in self.shuffled]), chance + WORTH * (1 - chance))
+
+    def believable(self, n):
+        """¿Dicen algo las ``n`` primeras variables?"""
+        return self.path.merit[n - 1] > self.needed()
+
+    def beats_all(self, n):
+        """¿Van mejor que todas juntas, y no solo por haberlas elegido?"""
+        lead = [max(p.merit) - v for p, v in zip(self.shuffled, self.shuffled_all)]
+        return self.path.merit[n - 1] - self.all > max(beyond(lead), .005)
+
+
+def beyond(values):
+    """De dónde no pasaría una vuelta más, casi seguro."""
+    n = len(values)
+    return float(np.mean(values) + student.ppf(SURE, n - 1) * np.std(values, ddof=1) * np.sqrt(1 + 1 / n))
 
 
 class SelectNeighborhoodSubset(Preprocess):

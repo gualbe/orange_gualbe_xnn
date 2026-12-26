@@ -89,7 +89,9 @@ class OWNeighborhoodSubset(XnnWidget):
         gui.rubber(self.controlArea)
         self.send_box("auto_apply", self.commit)
 
-        self.curve = plot(NumberAxis("left"), NumberAxis("bottom"))
+        sizes = NumberAxis("bottom")
+        sizes.whole = True
+        self.curve = plot(NumberAxis("left"), sizes)
         self.curve.setMinimumSize(260, 200)
         self.curve.scene().sigMouseClicked.connect(self._clicked)
         self.list, self.title = Table(), Note()
@@ -219,7 +221,7 @@ class OWNeighborhoodSubset(XnnWidget):
         s, n = r.found, self.kept()
         x = np.arange(1, len(s.path.order) + 1)
         pale = pg.mkColor(GREY)
-        pale.setAlpha(120)
+        pale.setAlpha(120 if len(s.shuffled) < 8 else 60)
         for p in s.shuffled:
             v.addItem(pg.PlotDataItem(np.arange(1, len(p.merit) + 1), p.merit, pen=pg.mkPen(pale, width=1.5),
                                       symbol="o" if len(p.merit) < 2 else None, symbolSize=5, symbolBrush=pale, symbolPen=None))
@@ -253,18 +255,20 @@ class OWNeighborhoodSubset(XnnWidget):
             return [tr("Connect data with a target to look for its variables. The Preprocessor is already available.")
                     if self.data is None else ""]
         s, n = r.found, self.kept()
-        merit, chance = s.path.merit[n - 1], s.by_chance()
+        merit = s.path.merit[n - 1]
         out = [tr("<b>{}</b> of the {} variables, with a merit of {}.").format(num(n, 0), num(len(r.names), 0), num(merit, 3)),
-               tr("With all of them, {}. Looking for them with the classes shuffled, {}.").format(
-                   num(s.all, 3), num(chance, 3))]
-        lift = (merit - chance) / max(1 - chance, 1e-9)
-        if lift < .05:
-            out.append("<b>%s</b>" % tr("There is hardly any difference with chance: these variables say little "
-                                        "about the target."))
+               tr("With all of them, {}.").format(num(s.all, 3)),
+               tr("Looking for them with the classes shuffled {} times, {} on average: to be trusted, more than {} is "
+                  "needed.").format(num(len(s.shuffled), 0), num(s.by_chance(), 3), num(s.needed(), 3))]
+        if not s.believable(n):
+            out.append("<b>%s</b>" % tr("This could be chance: with these rows, the variables do not show that they "
+                                        "say anything about the target."))
         elif merit < s.all - .005:
             out.append(tr("They do not reach what all of them give together."))
         elif merit < s.all + .005:
             out.append(tr("They do as well as all of them, with fewer variables."))
+        elif not s.beats_all(n):
+            out.append(tr("They seem to do better than all of them, but choosing among many already gives that much."))
         else:
             out.append(tr("They do better than all of them: the others blur the neighborhoods."))
         out.append("<small>%s</small>" % tr(

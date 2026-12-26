@@ -70,8 +70,8 @@ def with_weights(learner, data, weights):
         data = data[weights > 0]
         weights = weights[weights > 0]
         data = data.copy()
-        data.set_weights(1)
         with data.unlocked():
+            data.set_weights(1)
             data.W[:] = weights / weights.mean()
         return data
     copies = np.rint(MOST_COPIES * weights / weights.max()).astype(int)

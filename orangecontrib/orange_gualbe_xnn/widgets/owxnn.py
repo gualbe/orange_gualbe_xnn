@@ -5,7 +5,7 @@
 import numpy as np
 import pyqtgraph as pg
 from AnyQt.QtCore import QSize, Qt
-from AnyQt.QtWidgets import QLineEdit, QSizePolicy, QSpinBox, QSplitter
+from AnyQt.QtWidgets import QSizePolicy, QSpinBox, QSplitter
 
 from Orange.base import Learner, Model
 from Orange.data import Table
@@ -18,7 +18,7 @@ from Orange.widgets.widget import Input, Output
 from ..core.xnn import AUTO, EXTENDED, FIXED, GEOMETRIC, K_MODES, LABELS, PLAIN, ROW, XNNLearner
 from ..i18n import LocalizedMessage, tr
 from ._base import DISTANCE_RULES, XnnWidget, feed
-from ._common import (BLUE, GREY, RED, Note, boolean, dark_ink, dot, esc, num, number, one_of, percent, plot,
+from ._common import (BLUE, GREY, RED, Entry, Note, boolean, dark_ink, dot, esc, num, number, one_of, percent, plot,
                       rule, sanitize_settings, short, text)
 
 LABEL_NAMES = ((PLAIN, "Its label (ordinary kNN)"),
@@ -103,7 +103,7 @@ class OWXNN(XnnWidget):
         self.data = self.preprocessor = self.found = None
 
         box = self.tbox(self.controlArea, "Name in other widgets")
-        self.name_edit = QLineEdit(self.given_name, placeholderText="XNN")
+        self.name_edit = Entry(self.given_name, placeholderText="XNN")
         self.name_edit.editingFinished.connect(self._name_changed)
         box.layout().addWidget(self.name_edit)
 

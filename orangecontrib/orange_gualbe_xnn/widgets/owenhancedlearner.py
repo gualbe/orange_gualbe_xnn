@@ -148,6 +148,10 @@ class OWEnhancedLearner(EnhancerWidget):
     def mine(self):
         return self.way
 
+    def unfit(self):
+        return "Weights need a categorical target. Choose another way of helping." \
+            if self.way == WEIGHTS and self._numeric() else ""
+
     def notes(self, r):
         out = []
         if r.base is None or self._numeric():

@@ -15,12 +15,12 @@ Primera versión: diez widgets, con la interfaz y la ayuda en inglés y en espa�
   propio de cada fila, y la curva de k junto al kNN normal.
 - **Row Reliability**: filas seguras, de frontera, raras y aisladas, y etiquetas que parecen erróneas, para revisarlas y
   decidir. Con un Preprocessor que solo limpia el entrenamiento.
-- **Neighborhood Features**: lo que dicen los vecinos, como variables para cualquier modelo. También con filas
-  idénticas, la clase de una fila no se delata.
+- **Neighborhood Features**: lo que dicen los vecinos, como variables para cualquier modelo. Las de cada fila se
+  calculan con las filas de otras cuatro partes de cinco: ni con filas repetidas o casi iguales se delata su clase.
 - **Enhanced Learner**: un Learner ayudado con etiquetas extendidas, columnas o pesos, comparado con el modelo solo.
-- **Class Splitter**: las clases, partidas en zonas para aprenderlas y juntas otra vez al contestar.
+- **Class Splitter**: las clases, partidas en zonas de diez filas o más para aprenderlas y juntas otra vez al contestar.
 - **Subproblem Learner**: un modelo por grupo de filas y un reparto suave entre ellos.
-- **Neighborhood Subset**: las variables que les bastan a los vecinos, con las clases barajadas como referencia.
+- **Neighborhood Subset**: las variables que les bastan a los vecinos, y si podrían haber salido por azar.
 - **Support & Confidence**: cuánto se acierta si solo se contesta cuando se está seguro, con cualquier modelo.
 - Una sola tabla de vecinos, compartida entre los widgets: 20.000 filas con 30 variables, en un segundo.
 - Seis workflows de ejemplo.

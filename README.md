@@ -41,7 +41,7 @@ The method and its references are explained in the help of each widget.
 
 Add-on para [Orange Data Mining](https://orangedatamining.com/): **lo que el vecindario de cada fila dice de su
 clase**. La etiqueta dice de qué clase es una fila, pero no si está en el centro de su clase, en la frontera o rodeada
-de otra. Sus vecinos sí lo dicen. Cuatro widgets, en la categoría **Extended Nearest Neighbors**, con la interfaz y la
+de otra. Sus vecinos sí lo dicen. Diez widgets, en la categoría **Extended Nearest Neighbors**, con la interfaz y la
 ayuda en inglés y en español.
 
 ### Instalación
@@ -115,7 +115,7 @@ python -m sphinx -b html doc orangecontrib/orange_gualbe_xnn/_help/html
 ```
 
 Las capturas las hace `assets/capturas_ayuda.py`, y las cifras, `assets/medir_xnn.py`,
-`assets/medir_limpieza.py` y `assets/medir_mejoras.py`.
+`assets/medir_limpieza.py`, `assets/medir_mejoras.py` y `assets/medir_azar.py`.
 
 ### Mantenimiento y publicación en PyPI
 

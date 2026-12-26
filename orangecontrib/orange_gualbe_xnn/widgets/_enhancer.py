@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_xnn. See the LICENSE and NOTICE files for details.
 """Lo común de los widgets que reciben un modelo y devuelven otro que se apoya en él."""
-from AnyQt.QtWidgets import QComboBox, QLineEdit, QSizePolicy, QSpinBox
+from AnyQt.QtWidgets import QComboBox, QSizePolicy, QSpinBox
 
 from Orange.base import Learner, Model
 from Orange.data import Table
@@ -13,7 +13,7 @@ from ..core.cancel import Cancelled
 from ..core.compare import CLASS_MEASURES, NUMBER_MEASURES, compare
 from ..i18n import LocalizedError, LocalizedMessage, tr
 from ._base import SCALING_NAMES, XnnWidget, feed
-from ._common import esc, mix, one_of, text
+from ._common import Entry, esc, mix, one_of, text
 from ._strips import MEASURE_NAMES, VersusBox, said
 
 #: Filas con las que se comparan los modelos, como mucho
@@ -88,7 +88,7 @@ class EnhancerWidget(XnnWidget, openclass=True):
     def _begin(self):
         self.data = self.base = self.found = None
         box = self.tbox(self.controlArea, "Name in other widgets")
-        self.name_edit = QLineEdit(self.given_name)
+        self.name_edit = Entry(self.given_name)
         self.name_edit.editingFinished.connect(self._name_changed)
         box.layout().addWidget(self.name_edit)
         self.measure_combo = QComboBox()
@@ -170,6 +170,10 @@ class EnhancerWidget(XnnWidget, openclass=True):
     def notes(self, r):
         return []
 
+    def unfit(self):
+        """Por qué lo elegido no vale para estos datos, o nada."""
+        return ""
+
     # -- cálculo
 
     def send_learner(self):
@@ -218,6 +222,11 @@ class EnhancerWidget(XnnWidget, openclass=True):
     def completed(self, r):
         notes, bad = list(self.notes(r)), r.versus.errors if r.versus is not None else {}
         trouble = r.failure if r.failure is not None else bad.get(ALONE)
+        if self.unfit() and ALONE not in bad:
+            # lo demás ya comparado se queda a la vista
+            self.say(self.Error.failure, self.unfit())
+            self._show(r)
+            return
         if trouble is not None:
             # si falla el modelo solo, los demás avisos sobran
             self.say(self.Error.failure, "This Learner cannot work with these data: {}.", why(trouble))
@@ -302,7 +311,7 @@ class EnhancerWidget(XnnWidget, openclass=True):
                 else [tr("Comparing the models…")]
         names, mine = dict(self.lines()), self.mine()
         out = []
-        if mine not in v.errors and ALONE not in v.errors:
+        if mine in v.scores and mine not in v.errors and ALONE not in v.errors:
             j = self.at()
             m = v.measures[j][0]
             gain, noise = v.difference(mine, ALONE, j)

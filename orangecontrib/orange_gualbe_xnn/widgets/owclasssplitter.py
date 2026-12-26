@@ -121,13 +121,16 @@ class OWClassSplitter(GroupsWidget):
             return [tr("No class is split: {}").format(
                 tr("no separate zones are seen in any of them.") if self.mode == SEEN else
                 tr("they are of similar sizes.") if self.mode == BALANCE and
-                max(s.size) >= 2 * LEAST else tr("there would be fewer than {} rows in each zone.").format(LEAST))]
+                max(s.size) >= 2 * LEAST else tr("some zone would have fewer than {} rows.").format(LEAST))]
         out = [say("{} classes are split:", num(len(cut), 0)) + " " + ", ".join(
             [tr("{} into {}").format(esc(s.var.values[c]), len(s.pieces(c))) for c in cut[:MOST_TOLD]]
             + ([tr("and {} more").format(len(cut) - MOST_TOLD)] if len(cut) > MOST_TOLD else [])) + "."]
         count = [sum(s.size[i] for i in s.pieces(c)) for c in s.classes]
         out.append(tr("The largest class was {} times the smallest; now, the largest zone is {} times.").format(
             num(max(count) / min(count), 1), num(max(s.size) / min(s.size), 1)))
+        if self.mode == EQUAL and any(len(s.pieces(c)) < self.parts for c in s.classes):
+            out.append(tr("Not all of them reach {} zones: one with fewer than {} rows is joined to the nearest.").format(
+                self.parts, LEAST))
         return out
 
     def worth_comparing(self):

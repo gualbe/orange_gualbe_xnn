@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <scheme version="2.0" title="Extended Nearest Neighbors 4: helping a tree, and answering only when sure" description="A tree alone, a tree that learns what the neighborhood says and one tree for each group of rows, and which rows to answer. / Un árbol solo, uno que aprende lo que dice el vecindario y uno para cada grupo de filas, y a qué filas contestar.">
 	<nodes>
-		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(110, 300)" />
-		<node id="1" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree" position="(110, 120)" />
-		<node id="2" name="Enhanced Learner" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owenhancedlearner.OWEnhancedLearner" project_name="orange_gualbe_xnn" version="" title="Enhanced Learner" position="(330, 120)" />
-		<node id="3" name="Subproblem Learner" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owsubproblemlearner.OWSubproblemLearner" project_name="orange_gualbe_xnn" version="" title="Subproblem Learner" position="(330, 300)" />
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(110, 290)" />
+		<node id="1" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree" position="(110, 150)" />
+		<node id="2" name="Enhanced Learner" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owenhancedlearner.OWEnhancedLearner" project_name="orange_gualbe_xnn" version="" title="Enhanced Learner" position="(330, 60)" />
+		<node id="3" name="Subproblem Learner" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owsubproblemlearner.OWSubproblemLearner" project_name="orange_gualbe_xnn" version="" title="Subproblem Learner" position="(330, 370)" />
 		<node id="4" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score" position="(560, 210)" />
 		<node id="5" name="Support &amp; Confidence" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owsupportconfidence.OWSupportConfidence" project_name="orange_gualbe_xnn" version="" title="Support &amp; Confidence" position="(760, 210)" />
 		<node id="6" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="To a doctor" position="(960, 210)" />
@@ -22,7 +22,7 @@
 		<link id="9" source_node_id="5" sink_node_id="6" source_channel="Doubtful Data" sink_channel="Data" enabled="true" source_channel_id="doubtful" sink_channel_id="data" />
 	</links>
 	<annotations>
-		<text id="0" type="text/plain" rect="(420, 380, 420, 190)" font-family="Helvetica" font-size="14">The tree alone gets an AUC of 0.71; the one that learns what the neighborhood says and the one with a tree for each group, 0.82. The accuracy hardly changes: what improves are the probabilities. Open both widgets to see the comparison.
+		<text id="0" type="text/plain" rect="(440, 350, 420, 190)" font-family="Helvetica" font-size="14">The tree alone gets an AUC of 0.71; the one that learns what the neighborhood says and the one with a tree for each group, 0.82. The accuracy hardly changes: what improves are the probabilities. Open both widgets to see the comparison.
 
 El árbol solo saca un AUC de 0,71; el que aprende lo que dice el vecindario y el que tiene un árbol por grupo, 0,82. El acierto apenas cambia: lo que mejora son las probabilidades. Abre los dos widgets para ver la comparación.</text>
 		<text id="1" type="text/plain" rect="(700, 10, 420, 150)" font-family="Helvetica" font-size="14">If it only answers when it is 80 % sure, it answers 80 % of the patients and is right in 82 %, instead of 76 %. The others go to a doctor.

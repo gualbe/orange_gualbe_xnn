@@ -173,13 +173,13 @@ espera(w)
 d = out["data"]
 check([m.name for m in d.domain.metas] == ["XNN Own Share", "XNN Row Type"]
       and "XNN Own Share" not in [a.name for a in d.domain.attributes], "lo que mira su clase, solo en las metas")
-p = np.c_[d.get_column("XNN p(0)"), d.get_column("XNN p(1)")]
-parecido(d.get_column("XNN Own Share"), p[np.arange(303), heart.Y.astype(int)], "y es la parte de su clase", 1e-9)
+p = w.found.near(heart, alone=True)[:, :2]
+parecido(d.get_column("XNN Own Share"), p[np.arange(303), heart.Y.astype(int)], "y es la parte de su clase, con todas las demás", 1e-9)
 otra = heart.copy()
 with otra.unlocked():
     otra.Y[7] = 1 - otra.Y[7]
 pon(w, otra)
-parecido(w.found.data.X[7, 13:], d.X[7, 13:], "cambiar la clase de una fila no cambia sus columnas", 1e-9)
+parecido(w.found.data.get_column("XNN Own Share")[7], 1 - d.get_column("XNN Own Share")[7], "al cambiarle la clase, su parte es la otra")
 w.set_reference(heart[:200])
 pon(w, heart[200:])
 una = out["data"].X[:, 13:].copy()
@@ -198,6 +198,28 @@ w, out = abre(OWNeighborhoodFeatures)
 pon(w, housing)
 check([a.name for a in out["data"].domain.attributes[13:]] == ["XNN Mean", "XNN Spread", "XNN Reach"],
       "con objetivo numérico: media, dispersión y alcance")
+w.use_shares = w.use_reach = False
+w.use_nearest = True
+w.run()
+check(espera(w) and any("categorical target" in m for m in mensajes(w)) and "zero" not in str(mensajes(w)),
+      "solo lo cerca de cada clase, sin clases: %s" % mensajes(w))
+cierra(w)
+# una columna entera vacía, elegirla con cualquier colocación; y datos a otra escala que la referencia
+hueca3 = tabla(hueca, y, list("abc"))
+w, out = abre(OWNeighborhoodFeatures)
+w.show()
+pon(w, hueca3)
+for fila in range(len(w.order)):
+    w.list.pointed.emit(fila)
+    eventos()
+check(not mensajes(w), "se puede elegir la columna vacía")
+lejos = tabla(x * 1e150, y, list("abc"))
+w.set_reference(tabla(x, y, list("abc")))
+pon(w, lejos)
+for fila in range(len(w.order)):
+    w.list.pointed.emit(fila)
+    eventos()
+check(np.isfinite(out["data"].X).all(), "datos enormes contra una referencia normal: sin infinitos")
 cierra(w)
 
 # - Enhanced Learner -
@@ -218,6 +240,22 @@ pon(w, housing, AnyTree())
 check([k for k, _ in w.lines()] == ["alone", "labels", "columns"] and w.found.versus.measures[0][0] == "rmse",
       "con objetivo numérico no hay pesos y se mide el error")
 cierra(w)
+for como in ("guardado", "pulsado antes", "al cambiar de tabla"):
+    w, out = abre(OWEnhancedLearner, {"way": "weights"} if como == "guardado" else {})
+    w.show()
+    if como != "guardado":
+        pon(w, heart, AnyTree())
+        w.versus_box.strips.picked.emit("weights")
+        espera(w)
+        check(not w.Error.active and out["model"] is not None, "pesos con clases: bien")
+    pon(w, housing, AnyTree())
+    check(any("Weights need a categorical target" in m for m in mensajes(w)) and out["model"] is None,
+          "pesos (%s) con objetivo numérico: %s" % (como, mensajes(w)))
+    check(set(w.found.versus.scores) >= {"alone", "labels", "columns"}, "   y lo demás se compara")
+    w.versus_box.strips.picked.emit("columns")
+    espera(w)
+    check(not w.Error.active and out["model"] is not None, "   y con otra forma sigue")
+    cierra(w)
 
 # - Class Splitter -
 rng = np.random.default_rng(1)
@@ -248,6 +286,12 @@ pon(w, heart, TreeLearner())
 d = out["data"]
 g = np.c_[[d.get_column("XNN Group %d" % i) for i in (1, 2, 3)]].T
 parecido(g.sum(1), np.ones(303), "las partes de cada fila suman 1", 1e-9)
+w.resize(1000, 640)
+eventos()
+tabla_ = w.groups_table
+check(all(tabla_.rowHeight(i) >= tabla_.sizeHintForRow(i) for i in range(3)) and
+      sum(tabla_.columnWidth(j) for j in range(tabla_.model().columnCount())) <= tabla_.viewport().width(),
+      "a 1000×640 la tabla cabe, con los textos en varias líneas")
 check((d.get_column("XNN Group") == g.argmax(1)).all() and d.domain.attributes == heart.domain.attributes,
       "el grupo va a las metas")
 a = [w._hits(w.found, "alone", i) for i in range(3)]
@@ -275,7 +319,14 @@ with azar.unlocked():
     azar.Y[:] = np.random.default_rng(0).permutation(azar.Y)
 w.size_buttons["auto"].setChecked(True)
 pon(w, azar)
-check("hardly any difference" in w.verdict.text(), "con las clases barajadas dice que es azar: %s" % w.verdict.text()[:90])
+check("could be chance" in w.verdict.text(), "con las clases barajadas dice que es azar: %s" % w.verdict.text()[:90])
+cierra(w)
+
+w, out = abre(OWNeighborhoodSubset)
+w.show()
+pon(w, iris)
+eje = w.curve.getAxis("bottom")
+check(all(float(v).is_integer() for _, marcas in eje.tickValues(1, 4, 400) for v in marcas), "el eje, solo con números enteros de variables")
 cierra(w)
 
 # - Support & Confidence -

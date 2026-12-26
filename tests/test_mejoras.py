@@ -17,15 +17,17 @@ from scipy.stats import t as student
 from sklearn.metrics import roc_auc_score
 
 from orangecontrib.orange_gualbe_xnn.core import compare as C
+from orangecontrib.orange_gualbe_xnn.core import features as F
 from orangecontrib.orange_gualbe_xnn.core import zones as Z
 from orangecontrib.orange_gualbe_xnn.core.enhance import WAYS, EnhancedLearner, learns_numbers
-from orangecontrib.orange_gualbe_xnn.core.features import AddNeighborhood, Neighborhood, halves
+from orangecontrib.orange_gualbe_xnn.core.features import AddNeighborhood, Neighborhood, folds
 from orangecontrib.orange_gualbe_xnn.core.models import clean, with_weights
 from orangecontrib.orange_gualbe_xnn.core.profile import Study, base_distances
 from orangecontrib.orange_gualbe_xnn.core.split import MODES, Split, SplitLearner
 from orangecontrib.orange_gualbe_xnn.core.subproblems import Gate, SubproblemLearner
 from orangecontrib.orange_gualbe_xnn.core.subset import Merit, SelectNeighborhoodSubset, Subsets, search
 from orangecontrib.orange_gualbe_xnn.core.support import Trust, wilson
+from orangecontrib.orange_gualbe_xnn.i18n import LocalizedError
 
 heart, iris, titanic, housing, zoo = map(Table, ("heart_disease", "iris", "titanic", "housing", "zoo"))
 rng = np.random.default_rng(0)
@@ -54,36 +56,72 @@ FORMAS = [("columnas", lambda b: EnhancedLearner(b, "columns")), ("etiquetas", l
 # -- columnas del vecindario
 n = Neighborhood(heart, 10)
 s = Study(heart, 10)
-solas = halves(s) < 0
-parecido(n.own[solas, :2], s.neighbors(10)[solas], "las columnas son el perfil de cada fila, sin contarse")
+parecido(n.alone[:, :2], s.neighbors(10), "medida con todas las demás, el perfil de cada fila sin contarse")
+partes = folds(s)
+x, k = s.x, 10
+a_mano = np.zeros((len(x), 2))
+for i in range(len(x)):
+    otras = np.flatnonzero(partes != partes[i])
+    d = np.sqrt(((x[otras] - x[i]) ** 2).sum(axis=1))
+    borde = np.sort(d)[k - 1]
+    dentro, justo = otras[d < borde - 1e-9], otras[np.abs(d - borde) <= 1e-9]
+    votos = np.bincount(heart.Y[dentro].astype(int), minlength=2) + \
+        np.bincount(heart.Y[justo].astype(int), minlength=2) * (k - len(dentro)) / len(justo)
+    a_mano[i] = votos / k
+parecido(n.own[:, :2], a_mano, "las columnas: los votos de los vecinos de las otras partes, a mano")
+parecido(n.own[:, 4], n.alone[:, 4], "   y lo lejos que llega, con todas")
+check(np.bincount(partes).tolist() == [61, 61, 61, 60, 60]
+      and max(np.ptp(np.bincount(partes[heart.Y == c], minlength=5)) for c in (0, 1)) <= 1, "cinco partes iguales, con las clases repartidas")
 parecido(n(heart), n.own, "las filas de siempre, medidas otra vez: lo mismo")
 parecido(n(heart[7:30]), n.own[7:30], "   también unas pocas")
+parecido(n(heart[7:30], alone=True), n.alone[7:30], "   y con todas las demás, si se pide")
 nuevas = Table.from_numpy(heart.domain, heart.X[:20] + .01, heart.Y[:20])
 parecido(n(nuevas)[:, :2], s.others(nuevas.X, 10).neighbors(10), "las nuevas, contra las de entrenamiento")
 parecido(n(con_clase(nuevas, 1 - nuevas.Y)), n(nuevas), "   sin mirar su clase")
-otra = heart.Y.copy()
-i = int(np.flatnonzero(solas)[5])
-otra[i] = 1 - otra[i]
-parecido(Neighborhood(con_clase(heart, otra), 10).own[i], n.own[i], "cambiar la clase de una fila no cambia sus columnas", .01)
-parecido(Neighborhood(con_clase(heart, otra), 10).own[i, :2], n.own[i, :2], "   ni un poco los votos")
+F.folds = lambda study: partes                  # con el reparto fijo
+for parte in range(5):
+    otra = np.where(partes == parte, 1 - heart.Y, heart.Y)
+    cambiada = Neighborhood(con_clase(heart, otra), 10).own
+    check(np.array_equal(cambiada[partes == parte], n.own[partes == parte]) and not np.allclose(cambiada, n.own),
+          "cambiar las clases de toda una parte no toca sus columnas, solo las de las otras")
+F.folds = folds
 mezcla = rng.permutation(len(heart))
-parecido(Neighborhood(heart[mezcla], 10).own[solas[mezcla]], n.own[mezcla][solas[mezcla]], "ni el orden de las filas")
-h = halves(Study(titanic, 10))
-punto = Study(titanic, 10).index.of_row
-m = Neighborhood(titanic, 10)
-check(all(len(np.unique(np.round(m.own[(punto == p) & (h == g)], 12), axis=0)) <= 1 for p in range(punto.max() + 1)
-          for g in (0, 1)), "en cada mitad de filas idénticas, todas tienen las mismas columnas")
-for p in range(3):
-    a, b = (np.bincount(titanic.Y[(punto == p) & (h == g)].astype(int), minlength=2) for g in (0, 1))
-    check((np.abs(a - b) <= 1).all(), "   y las dos mitades, las mismas clases %s %s" % (a, b))
+parecido(Neighborhood(heart[mezcla], 10).own, n.own[mezcla], "ni el orden de las filas")
+
+
+def racimos(semilla, cada, ruido, inclina=0., filas=440):
+    """Grupos muy separados de ``cada`` filas casi iguales; ``inclina``: cuánto tira cada uno a una clase."""
+    r = np.random.default_rng(semilla)
+    g = np.repeat(np.arange(filas // cada), cada)
+    x = (r.normal(size=(filas // cada, 3)) * 10)[g] + r.normal(size=(len(g), 3)) * ruido
+    p = .5 + inclina * r.choice([-1, 1], filas // cada)
+    return tabla(x, (r.random(len(g)) < p[g]).astype(float), ("a", "b"))
+
+
+def cinco(t, *modelos, semilla=0):
+    return AUC(CrossValidation(k=5, random_state=semilla)(t, list(modelos)))
+
+
+hojas = lambda: TreeLearner(min_samples_leaf=5)  # noqa: E731
+for cada, ruido in ((6, .001), (9, .001), (11, .001), (8, 0), (14, .001)):
+    delata, gana = [], []
+    for semilla in range(8):
+        t = racimos(semilla, cada, ruido)
+        v = Neighborhood(t, 10)
+        delata.append(cinco(tabla(v.own, t.Y, ("a", "b")), hojas(), semilla=semilla)[0])
+        solo, con = cinco(racimos(semilla, cada, ruido, .3), hojas(), EnhancedLearner(hojas(), "columns"), semilla=semilla)
+        gana.append(con - solo)
+    check(np.mean(delata) < .58, "racimos de %d filas casi iguales, clases al azar: las columnas no las dicen (AUC %.3f)" % (
+        cada, np.mean(delata)))
+    check(np.mean(gana) > -.075, "   y con algo que aprender, el árbol apenas pierde con ellas (%+.3f)" % np.mean(gana))
 a = AddNeighborhood()(titanic)
 modelo = arbol()(a)
 check(CA(CrossValidation(k=5)(titanic, [arbol(), EnhancedLearner(arbol(), "columns")])).min() > .77
       and (modelo(a) == a.Y).mean() < .82, "titanic: el árbol no se aprende la clase de las columnas (acierta %.3f al entrenar)"
       % (modelo(a) == a.Y).mean())
 doble = heart[np.r_[np.arange(50), np.arange(50), np.arange(50, 303)]]
-hd = halves(Study(doble, 10))
-check((hd[:50] == hd[50:100]).all() and (hd[:50] >= 0).all(), "una fila repetida por un muestreo no se ve a sí misma")
+hd = folds(Study(doble, 10))
+check((hd[:50] == hd[50:100]).all(), "una fila repetida por un muestreo no se ve a sí misma")
 a = AddNeighborhood()(heart)
 modelo = LogisticRegressionLearner()(a)
 parecido(modelo(heart, 1), modelo(a, 1), "Orange calcula las columnas solo al predecir")
@@ -94,12 +132,20 @@ x0 = housing.X
 b = Neighborhood(housing, 5)
 sh = Study(housing, 5)
 vecinos = [sh.hood(i, 5) for i in range(0, 500, 50)]
-una = halves(b.study) < 0
-parecido([b.own[i, 0] for i in range(0, 500, 50) if una[i]], [(housing.Y[r] * v).sum() for i, (r, _, v) in zip(range(0, 500, 50), vecinos)
-                                                               if una[i]], "clase numérica: la media de los vecinos", 1e-8)
-parecido([b.own[i, 1] for i in range(0, 500, 50) if una[i]],
-         [np.sqrt((housing.Y[r] ** 2 * v).sum() - (housing.Y[r] * v).sum() ** 2) for i, (r, _, v) in zip(range(0, 500, 50), vecinos) if una[i]],
+parecido(b.alone[:500:50, 0], [(housing.Y[r] * v).sum() for r, _, v in vecinos], "clase numérica: la media de los vecinos", 1e-8)
+parecido(b.alone[:500:50, 1], [np.sqrt((housing.Y[r] ** 2 * v).sum() - (housing.Y[r] * v).sum() ** 2) for r, _, v in vecinos],
          "   y su desviación", 1e-6)
+fuera = folds(b.study) != folds(b.study)[7]
+otra = Neighborhood(housing[np.r_[7, np.flatnonzero(fuera)]], 5)
+d = np.sqrt(((b.study.x[fuera] - b.study.x[7]) ** 2).sum(axis=1))
+cerca = np.flatnonzero(fuera)[np.argsort(d)[:5]]
+parecido(b.own[7, :2], [housing.Y[cerca].mean(), housing.Y[cerca].std()], "   con las filas de las otras partes, a mano", 1e-8)
+lanza(LocalizedError, lambda: Neighborhood(housing, parts=("nearest",)), "lo cerca que está cada clase, sin clases: se dice", "categorical")
+check(AddNeighborhood(parts=("nearest",))(housing).domain == housing.domain, "   y el Preprocessor deja los datos como están")
+lejos = heart.copy()
+with lejos.unlocked(lejos.X):
+    lejos.X[:, 0] = 1e200
+check(np.isfinite(n(lejos)).all() and n(lejos)[:, 4].max() <= 1e6, "filas lejísimos: columnas sin infinitos")
 sin = tabla(heart.X[:, [0, 3]])
 check(Neighborhood(sin).names == ["XNN Reach"], "sin clase, solo lo lejos que llega")
 lanza(Exception, lambda: Neighborhood(sin, parts=("shares",)), "   y si se piden votos, se dice", "target")
@@ -168,7 +214,12 @@ check(not Split(tabla(rng.normal(size=(300, 5)), np.arange(300) % 2, ["a", "b"])
       "donde no hay zonas, no parte")
 s = Split(cuatro, "balance", 6)
 check(s.size == [40, 30, 20, 25] or len(s.pieces(0)) == 4, "para igualar: tantos como veces sea mayor (%s)" % s.size)
-check(max(Split(cuatro, "equal", 9).size) <= 90 and len(Split(cuatro, "equal", 9).pieces(1)) == 2, "sin trozos de menos de 10 filas de media")
+for t in (cuatro, iris, zoo, heart):
+    for modo in ("equal", "balance"):
+        for partes in (4, 9):
+            s = Split(t, modo, partes)
+            check(sum(s.size) == len(t) and all(z >= 10 for c in s.classes if len(s.pieces(c)) > 1 for z in np.array(s.size)[s.pieces(c)]),
+                  "%s, «%s» con %d: ninguna zona de menos de 10 filas" % (t.name, modo, partes))
 orden = rng.permutation(115)
 s, r = Split(cuatro, "equal", 3), Split(cuatro[orden], "equal", 3)
 check((s.part[orden] == r.part).all(), "no depende del orden de las filas")
@@ -183,6 +234,14 @@ raro = tabla(lejos, np.r_[np.zeros(70), np.ones(20), np.full(25, 2.)], ["a", "a 
 s = Split(raro, "seen", 6)
 check(len(set(s.names)) == len(s.names), "ningún trozo se llama como otra clase %s" % s.names)
 lanza(Exception, lambda: Split(housing), "una clase numérica no se parte", "categorical")
+
+# -- pesos, con las tablas protegidas y sin proteger
+for protegidas in (True, False):
+    antes, Table.LOCKING = Table.LOCKING, protegidas
+    con = with_weights(LogisticRegressionLearner(), iris[:4], np.arange(4.))
+    check(con.has_weights() and np.allclose(con.W, [.5, 1, 1.5]) and not iris.has_weights(), "pesos en una copia (protegidas: %s)" % protegidas)
+    check(EnhancedLearner(LogisticRegressionLearner(), "weights")(iris)(iris, 1).shape == (150, 3), "   y el Learner los usa")
+    Table.LOCKING = antes
 
 # -- zonas
 g, c = Z.zones(np.repeat(np.eye(3), [5, 3, 2], axis=0), 6)
@@ -251,7 +310,27 @@ s = Subsets(t)
 check([s.merit.names[j] for j in s.path.order[:2]] in (["x3", "x7"], ["x7", "x3"]) and s.path.best() <= 3 and max(s.path.merit) > s.all + .03,
       "encuentra las dos que cuentan entre doce")
 s = Subsets(con_clase(t, rng.permutation(t.Y)))
-check(abs(max(s.path.merit) - s.by_chance()) < .04, "con clases al azar no pasa de lo que se encuentra por azar")
+check(abs(max(s.path.merit) - s.by_chance()) < .04 and not s.believable(s.path.best()) and not s.beats_all(s.path.best()),
+      "con clases al azar no pasa de lo que se encuentra por azar")
+
+
+def busca(filas, variables, separa, veces):
+    """En cuántas tablas pequeñas dice que hay algo, con la primera variable a ``separa`` desviaciones."""
+    dicen = 0
+    for semilla in range(veces):
+        r = np.random.default_rng(1000 + semilla)
+        y = np.arange(filas) % 2
+        x = r.normal(size=(filas, variables))
+        x[:, 0] += separa * y
+        s = Subsets(tabla(x, y, ["a", "b"]), seed=semilla)
+        dicen += s.believable(s.path.best())
+    return dicen
+
+
+for filas, variables, sale in ((60, 3, .75), (60, 12, .7), (100, 40, .7)):
+    azar, hay = busca(filas, variables, 0, 30), busca(filas, variables, 1.5, 10)
+    check(azar <= 5, "%d filas al azar y %d variables: se cree %d de 30" % (filas, variables, azar))
+    check(hay >= sale * 10, "   y si una dice algo, lo reconoce en %d de 10" % hay)
 c = rng.permutation(12)
 vuelta = Subsets(t[rng.permutation(300)].transform(Domain([t.domain.attributes[j] for j in c], t.domain.class_var)))
 a = Subsets(t)

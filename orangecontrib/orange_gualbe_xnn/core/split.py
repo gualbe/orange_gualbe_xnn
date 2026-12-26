@@ -17,7 +17,7 @@ from ..i18n import LocalizedError
 from .cancel import check
 from .models import Wrapped, answer, bare
 from .space import EUCLIDEAN, STD, Space, dense
-from .zones import natural, zones
+from .zones import absorb, natural, zones
 
 BALANCE, SEEN, EQUAL = MODES = ("balance", "seen", "equal")
 #: Filas que ha de tener un trozo, como poco
@@ -29,7 +29,7 @@ class Split:
 
     mode: "balance", en tantos como veces sea mayor que la más pequeña; "seen", en los que se
     distingan solos; "equal", todas en ``parts``. Nunca más de ``parts`` ni con menos de ``LEAST``
-    filas de media por trozo."""
+    filas: un trozo más pequeño se junta con el más próximo, así que pueden salir menos."""
 
     def __init__(self, data, mode=BALANCE, parts=4, scaling=STD, seed=0, should_stop=None):
         var = data.domain.class_var
@@ -54,7 +54,7 @@ class Split:
             group = np.zeros(n, int)
             if most > 1:
                 group, _ = natural(self.x[mine], most, LEAST, seed) if mode == SEEN else \
-                    zones(self.x[mine], most, seed)
+                    absorb(self.x[mine], *zones(self.x[mine], most, seed), LEAST)
             pieces = group.max() + 1
             self.part[mine] = len(self.owner) + group
             self.owner += [int(c)] * pieces

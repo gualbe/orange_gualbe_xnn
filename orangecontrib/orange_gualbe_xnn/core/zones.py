@@ -49,6 +49,25 @@ def zones(x, n, seed=0):
     return new[group], found.cluster_centers_[rank]
 
 
+def absorb(x, group, centres, least):
+    """Las zonas con menos de ``least`` filas se disuelven, de la menor a la mayor, y cada fila suya
+    pasa a la más cercana de las que quedan. Las demás no se mueven."""
+    size = np.bincount(group, minlength=len(centres))
+    left = np.arange(len(centres))
+    group = group.copy()
+    while len(left) > 1 and size[left].min() < least:
+        small = left[np.flatnonzero(size[left] == size[left].min())[-1]]
+        left = left[left != small]
+        mine = np.flatnonzero(group == small)
+        group[mine] = left[((x[mine, None] - centres[left]) ** 2).sum(axis=2).argmin(axis=1)]
+        size = np.bincount(group, minlength=len(centres))
+    rank = left[np.argsort(-size[left], kind="stable")]
+    new = np.empty(len(centres), int)
+    new[rank] = np.arange(len(rank))
+    group = new[group]
+    return group, np.array([x[group == g].mean(axis=0) for g in range(len(rank))])
+
+
 def silhouette(x, group, seed=0):
     """La silueta media, con una muestra si hay muchas filas."""
     if len(x) > SAMPLE:
@@ -99,4 +118,4 @@ def flat(x, most=2):
     return out, float(kept)
 
 
-__all__ = ["flat", "natural", "silhouette", "zones"]
+__all__ = ["absorb", "flat", "natural", "silhouette", "zones"]

@@ -90,6 +90,19 @@ for lengua in (0, 1):
     esta(["%.2f → %.2f" % (m["numericos"]["%s|solo" % k][c], m["numericos"]["%s|grupos por variables" % k][c])
           for k in ("árbol", "lineal", "bosque", "kNN") for c in ("housing", "diabetes", "friedman")],
          paginas["subproblemlearner"][lengua], lengua == 1)
+a = lee("medidas_azar.json")
+baja = [c["solo"] - c["columnas"] for k, c in a["sujetos"].items() if int(k) <= 8]
+check(.015 <= min(baja) and max(baja) < .045 and max(c["fuga"] for c in a["sujetos"].values()) < .55
+      and all(abs(a["sujetos"][k]["solo"] - a["sujetos"][k]["columnas"]) < .01 for k in ("11", "14")),
+      "varias filas por sujeto: las columnas no delatan la clase y restan de 0,02 a 0,04 con 3 a 8 filas")
+check(all(c["azar"] < .1 for c in a["subconjunto"].values())
+      and all(a["subconjunto"][t]["senal"] > .9 for t in ("60x3", "60x12")),
+      "Neighborhood Subset: se cree menos de 1 de cada 10 al azar y reconoce más de 9 de cada 10")
+for lengua, dice in enumerate((("between 0.02 and 0.04", "groups of 3 to 8"), ("entre 0,02 y 0,04", "grupos de 3 a 8"))):
+    esta(dice, " ".join(paginas["neighborhoodfeatures"][lengua].split()), False)
+for lengua, dice in enumerate((("less than 1 time in 10", "more than 9 times in 10"),
+                               ("menos de 1 vez de cada 10", "más de 9 veces de cada 10"))):
+    esta(dice, " ".join(paginas["neighborhoodsubset"][lengua].split()), False)
 if os.path.exists(os.path.join(AQUI, "..", "README.md")):
     with open(os.path.join(AQUI, "..", "README.md"), encoding="utf-8") as f:
         en, es = f.read().split("## Español")

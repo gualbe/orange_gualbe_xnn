@@ -75,7 +75,8 @@ class Model(QAbstractTableModel):
         return True
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
-        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+        if orientation == Qt.Orientation.Horizontal and role in (Qt.ItemDataRole.DisplayRole,
+                                                                 Qt.ItemDataRole.ToolTipRole):
             return self.columns[section].title
         return None
 
@@ -96,14 +97,27 @@ class Model(QAbstractTableModel):
         self.order = np.argsort(-rank if order == Qt.SortOrder.DescendingOrder else rank, kind="stable")
 
 
+def whole(text):
+    """Una enumeración, para que solo salte de línea en las comas: «sexo = mujer, edad ↑»."""
+    return ", ".join("\u00a0".join(p.rsplit(" ", 1) if len(p) > 14 else p.split(" ")) for p in text.split(", "))
+
+
 class Painter(QStyledItemDelegate):
     """Pinta la barra detrás del número y el punto de color delante del texto."""
 
     def initStyleOption(self, option, index):
         super().initStyleOption(option, index)
+        if option.widget is not None and option.widget.wrap:
+            option.text = whole(option.text)
         ink, bar = index.data(INK), index.data(BAR)
         if ink is not None and bar is None:
             option.text = "      " + option.text
+
+    def sizeHint(self, option, index):
+        size = super().sizeHint(option, index)
+        if option.widget is not None and option.widget.wrap:
+            size.setHeight(size.height() + 8)       # que se vea dónde acaba una fila
+        return size
 
     def paint(self, painter, option, index):
         ink, bar = index.data(INK), index.data(BAR)
@@ -127,11 +141,13 @@ class Painter(QStyledItemDelegate):
 
 
 class Table(QTableView):
-    """``pointed``: fila de los datos que se pulsa o a la que se llega con las flechas."""
+    """``pointed``: fila de los datos que se pulsa o a la que se llega con las flechas. ``wrap``: los
+    textos que no caben siguen en otra línea; para tablas de pocas filas."""
     pointed = pyqtSignal(int)
 
-    def __init__(self, sortable=False, many=False):
+    def __init__(self, sortable=False, many=False, wrap=False):
         super().__init__()
+        self.wrap = wrap
         self.rows = Model(self)
         self.setModel(self.rows)
         self.setItemDelegate(Painter(self))
@@ -140,9 +156,9 @@ class Table(QTableView):
                               QAbstractItemView.SelectionMode.SingleSelection)
         self.setShowGrid(False)
         self.setAlternatingRowColors(True)
-        self.setWordWrap(False)
+        self.setWordWrap(wrap)
         # lo que distingue dos nombres largos suele estar en una punta
-        self.setTextElideMode(Qt.TextElideMode.ElideMiddle)
+        self.setTextElideMode(Qt.TextElideMode.ElideRight if wrap else Qt.TextElideMode.ElideMiddle)
         self.verticalHeader().hide()
         self.verticalHeader().setDefaultSectionSize(self.fontMetrics().height() + 9)
         head = self.horizontalHeader()
@@ -164,7 +180,7 @@ class Table(QTableView):
         fresh = len(columns) != self.horizontalHeader().count()
         self.rows.show(columns, n)
         self._filling = False
-        if fresh or not getattr(self, "_measured", False):
+        if fresh or self.wrap or not getattr(self, "_measured", False):
             self._measure(n)
 
     def _measure(self, n):
@@ -198,10 +214,14 @@ class Table(QTableView):
         for j, w in enumerate(wide):
             self.setColumnWidth(j, w)
         self._fitting = False
+        if self.wrap:
+            self.resizeRowsToContents()
 
     def _resized(self, j, *_):
         if not self._fitting and j < len(self._natural) - 1 and self.isVisible() and not self._filling:
             self._natural = []
+        if self.wrap and not self._fitting and not self._filling:
+            self.resizeRowsToContents()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

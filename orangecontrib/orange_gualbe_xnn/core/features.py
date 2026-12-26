@@ -10,9 +10,16 @@
 
 **Sin delatar la clase.** Una fila no se cuenta entre sus vecinos. Y eso no basta: si varias filas
 tienen los mismos vecinos, al quitarse cada una a sí misma la media que queda dice de qué clase era
-la que se ha quitado, y un árbol lo aprende (en titanic, con 2.201 filas y 14 distintas, acierta el
-100 % al entrenar y empeora fuera). Por eso las filas idénticas se reparten en dos mitades con las
-mismas clases y cada una se mide con la otra: dentro de una mitad, todas tienen el mismo valor.
+la que se ha quitado, y un árbol lo aprende. Pasa con las filas idénticas (titanic: 2.201 filas y 14
+distintas) y con las casi iguales, como varias medidas del mismo sujeto. Por eso la tabla se reparte
+en ``FOLDS`` partes y cada fila se mide con las de las otras: las que están juntas y en la misma
+parte tienen el mismo valor, sea cual sea su clase. Las partes se hacen por clase y, dentro de cada
+una, por sitio, para que cada grupo de filas parecidas se reparta entre todas.
+
+Es lo que se hace al codificar una variable con la clase: Micci-Barreca, D. (2001). A preprocessing
+scheme for high-cardinality categorical attributes in classification and prediction problems. ACM
+SIGKDD Explorations 3, 27-32; y, con partes, Breiman, L. (1996). Stacked regressions. Machine
+Learning 24, 49-64. ``reach`` no mira la clase, así que cuenta todas las filas menos ella.
 
 **Filas nuevas.** Se miden contra las de entrenamiento. Una que ya estaba en ellas (la misma fila de
 Orange, con los mismos valores) recibe lo que se calculó sin ella.
@@ -34,34 +41,26 @@ from .space import EUCLIDEAN, STD, dense
 SHARES, NEAREST, REACH = PARTS = ("shares", "nearest", "reach")
 
 
-def halves(study):
-    """A qué mitad va cada fila repetida, 0 o 1; −1 las que son únicas o no tienen clase."""
-    out = np.full(len(study), -1)
-    known, point = study.trained, study.index.of_row
-    several = study.index.size[point] > 1
-    # en cada punto, por clases (la más frecuente antes) y alternando: las dos mitades se parecen
-    y = study.labels
-    _, code, count = np.unique(y, return_inverse=True, return_counts=True)
-    ids = study.ids[known]
-    order = np.lexsort((ids, y, -count[code], point))
-    order = order[several[order]]
-    if not len(order):
-        return out
-    p, same = point[order], ids[order]
-    new_point = np.r_[True, p[1:] != p[:-1]]
-    # la misma fila dos veces (un muestreo con reposición) no puede quedar en las dos
-    new_row = new_point | np.r_[True, same[1:] != same[:-1]]
-    at = np.cumsum(new_row)
-    start = np.maximum.accumulate(np.where(new_point, at, 0))
-    out[known[order]] = (at - start) % 2
-    return out
+#: Partes en las que se reparte el entrenamiento, y lo lejos que llega un vecindario como mucho
+FOLDS, FARTHEST = 5, 1e6
+
+
+def folds(study):
+    """La parte de cada fila del entrenamiento, de 0 a ``FOLDS`` − 1."""
+    # la misma fila dos veces (un muestreo con reposición) no puede quedar en dos partes
+    ids, first, again = np.unique(study.ids[study.trained], return_index=True, return_inverse=True)
+    order = np.lexsort((ids, study.index.of_row[first], study.labels[first]))
+    out = np.empty(len(ids), int)
+    out[order] = np.arange(len(ids)) % FOLDS
+    return out[again.ravel()]
 
 
 class Neighborhood:
     """Aprende de una tabla y mide las filas de otras. Es lo que comparten las columnas."""
 
     def __init__(self, table, k=10, parts=PARTS, weights=UNIFORM, metric=EUCLIDEAN, scaling=STD,
-                 should_stop=None, progress=None):
+                 should_stop=None, progress=None, crossed=True):
+        """``crossed=False``: solo ``alone``, para lo que no va a ser una variable de un modelo."""
         progress = progress or (lambda v: None)
         var = table.domain.class_var
         if var is None and not set(parts) - {SHARES, NEAREST}:
@@ -72,6 +71,8 @@ class Neighborhood:
         self.discrete = var is not None and var.is_discrete
         self.parts = tuple(p for p in PARTS if p in parts and (
             p == REACH or var is not None and (p == SHARES or self.discrete)))
+        if not self.parts:
+            raise LocalizedError("How near each class is can only be measured with a categorical target.")
         n = len(table) if var is None else int(np.isfinite(np.asarray(table.Y, float)).sum())
         #: con más de la mitad de las filas como vecinas, faltar una delataría su clase
         self.k = max(min(int(k), (n - 1) // 2), 1)
@@ -85,18 +86,11 @@ class Neighborhood:
             self.values = (s.labels - self.center) / self.unit
         self.typical = 1.
         self.typical = float(np.median(s.reach(self.k)[s.trained])) or 1.
-        self.own = self._columns(s, should_stop)
-        progress(.7)
-        half = halves(s) if var is not None and set(self.parts) - {REACH} else np.zeros(0)
-        for which in (0, 1):
-            mine = half == which
-            if mine.any():
-                other = Study(table, self.k, metric, scaling, new=mine, space=s.space,
-                              should_stop=should_stop)
-                other.scale = self.values[~mine[s.trained]] if var is not None and not self.discrete \
-                    else None
-                self.own[mine] = self._columns(other, should_stop)[mine]
-            progress(.85 + .15 * which)
+        #: cada fila, con todas las demás (``alone``) y con las de las otras partes (``own``)
+        self.alone = self.own = self._columns(s, should_stop)
+        progress(.6)
+        if crossed and var is not None and set(self.parts) - {REACH}:
+            self.own = self._crossed(s, should_stop, lambda v: progress(.6 + .4 * v))
         ids, first = np.unique(s.ids, return_index=True)
         self._ids, self._first = ids, first
         self._mark = zlib.crc32(np.ascontiguousarray(self.own).tobytes(), zlib.crc32(
@@ -120,33 +114,45 @@ class Neighborhood:
                 out += [form % var.values[c] for c in self.classes]
         return out
 
-    def _columns(self, s, stop=None):
+    def _columns(self, s, stop=None, rest=slice(None)):
+        """``rest``: las filas de entrenamiento con las que se mide, si no son todas."""
         out = []
         for part in self.parts:
             if part == REACH:
-                out.append(s.reach(self.k)[:, None] / self.typical)
+                out.append(np.minimum(s.reach(self.k)[:, None] / self.typical, FARTHEST))
             elif part == NEAREST:
                 out.append(geometric(s.nearest(None, stop))[:, self.classes])
             elif self.discrete:
                 out.append(s.neighbors(self.k, self.weights)[:, self.classes])
             else:
-                v = getattr(s, "scale", None)
-                v = self.values if v is None else v
+                v = self.values[rest]
                 m = s.average(np.c_[v, v ** 2], self.k, self.weights)
                 spread = np.sqrt(np.maximum(m[:, 1] - m[:, 0] ** 2, 0))
                 out.append(np.c_[m[:, 0] * self.unit + self.center, spread * self.unit])
         return np.nan_to_num(np.hstack(out))
+
+    def _crossed(self, s, stop, progress):
+        out, fold = self.alone.copy(), folds(s)
+        labels = [j for j, n in enumerate(self.names) if n != "XNN Reach"]
+        for f in range(fold.max() + 1):
+            mine = fold == f
+            if not mine.all():
+                found = self._columns(s.against(~mine, self.k, stop), stop, ~mine)
+                out[np.ix_(s.trained[mine], labels)] = found[:, labels]
+            progress((f + 1) / FOLDS)
+        return out
 
     def share(self):
         """La parte de sus vecinos que es de la clase de cada fila; NaN sin clase o con otra."""
         s, out = self.study, np.full(len(self.study), np.nan)
         if self.discrete and SHARES in self.parts:
             t = s.trained
-            out[t] = self.own[t, np.searchsorted(self.classes, s.labels.astype(int))]
+            out[t] = self.alone[t, np.searchsorted(self.classes, s.labels.astype(int))]
         return out
 
-    def __call__(self, data):
-        """Las columnas de las filas de ``data``: (filas, ``names``)."""
+    def __call__(self, data, alone=False):
+        """Las columnas de las filas de ``data``: (filas, ``names``). ``alone``: las del
+        entrenamiento, medidas con todas las demás."""
         data = same_values(data, self.domain)
         x = dense((data if data.domain == self.domain else data.transform(self.domain)).X)
         out = np.empty((len(x), len(self.names)))
@@ -157,7 +163,7 @@ class Neighborhood:
         if known.any():
             here = np.flatnonzero(known)
             known[here] = (self.study.space.encode(x[here]) == self.study.x[mine[here]]).all(axis=1)
-        out[known] = self.own[mine[known]]
+        out[known] = (self.alone if alone else self.own)[mine[known]]
         if not known.all():
             out[~known] = self._columns(self.study.others(x[~known], self.k))
         return out

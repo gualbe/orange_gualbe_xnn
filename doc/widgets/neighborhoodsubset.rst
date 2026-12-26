@@ -26,8 +26,11 @@ Neighborhood Subset
    curve or on a variable in the table.
 
    **The chart** compares three things: in red, the best set of each size; in blue, all the variables; in grey,
-   the same search with the classes shuffled. If red and grey are close, the variables say little about the
-   target, however high the curve.
+   the same search with the classes shuffled. With a few variables to choose from, some always seem to say
+   something. That is why the search is repeated with the classes shuffled, from 3 to 30 times (more with fewer
+   rows), and the widget says that **this could be chance** if the red curve does not clear what another
+   shuffle would hardly ever reach. With random data it was wrong less than 1 time in 10, and with 60 rows it
+   recognized one variable that did count (its mean 1.5 deviations apart) more than 9 times in 10.
 
    With more than 1,500 rows, the search uses a sample of that size. The cosine distance is not offered: it
    cannot be added up variable by variable.
@@ -53,7 +56,8 @@ Neighborhood Subset
 
    .. warning::
 
-      Choosing variables with all the rows and then testing a model is cheating: the test rows helped to choose. Connect **Preprocessor** to the model.
+      Choosing variables with all the rows and then testing a model is cheating: the test rows helped to
+      choose. Connect **Preprocessor** to the model.
 
    .. [KJ] Kohavi, R. and John, G. H. (1997). Wrappers for feature subset selection. *Artificial Intelligence* 97, 273-324.
 
@@ -80,8 +84,11 @@ Neighborhood Subset
    de la tabla.
 
    **El gráfico** compara tres cosas: en rojo, el mejor grupo de cada tamaño; en azul, todas las variables; en
-   gris, la misma búsqueda con las clases barajadas. Si el rojo y el gris están cerca, las variables dicen poco
-   del objetivo, por alta que esté la curva.
+   gris, la misma búsqueda con las clases barajadas. Entre varias variables, alguna siempre parece decir algo.
+   Por eso la búsqueda se repite con las clases barajadas, de 3 a 30 veces (más cuantas menos filas), y el
+   widget dice que **esto podría ser azar** si la curva roja no pasa de lo que otra barajada casi nunca
+   alcanzaría. Con datos al azar se equivocó menos de 1 vez de cada 10, y con 60 filas reconoció más de 9 veces
+   de cada 10 una variable que sí contaba (con las medias a 1,5 desviaciones).
 
    Con más de 1.500 filas, la búsqueda usa una muestra de ese tamaño. La distancia del coseno no se ofrece: no
    se puede sumar variable a variable.
@@ -107,6 +114,7 @@ Neighborhood Subset
 
    .. warning::
 
-      Elegir variables con todas las filas y después probar un modelo es hacer trampa: las filas del examen han ayudado a elegir. Conecta **Preprocessor** al modelo.
+      Elegir variables con todas las filas y después probar un modelo es hacer trampa: las filas del examen han
+      ayudado a elegir. Conecta **Preprocessor** al modelo.
 
    .. [KJb] Kohavi, R. y John, G. H. (1997). Wrappers for feature subset selection. *Artificial Intelligence* 97, 273-324.

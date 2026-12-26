@@ -39,7 +39,15 @@ def _aislar():
     i18n.write_help_pref = lambda lang: None
 
 
+def _bloquear():
+    """Las tablas, protegidas como en las pruebas de Orange: escribir en una sin ``unlocked`` falla. En la
+    Orange instalada no lo están; ``XNN_LOCKING=0`` prueba así."""
+    from Orange.data import Table
+    Table.LOCKING = os.environ.get("XNN_LOCKING", "1") != "0"
+
+
 _aislar()
+_bloquear()
 _state = {"fallos": 0, "ok": 0}
 
 
@@ -78,13 +86,13 @@ def tabla(x, y=None, clases=None, nominales=(), nombre="datos"):
     ``nominales``: columnas de ``x`` con códigos 0, 1, 2…"""
     import numpy as np
     from Orange.data import ContinuousVariable, DiscreteVariable, Domain, Table
-    x = np.asarray(x, float)
+    x = np.array(x, float)
     attrs = [DiscreteVariable("n%d" % j, values=["v%d" % v for v in range(
         int(np.nanmax(x[:, j])) + 1)]) if j in nominales else ContinuousVariable("x%d" % j)
         for j in range(x.shape[1])]
     var = None if y is None else ContinuousVariable("y") if clases is None \
         else DiscreteVariable("clase", values=clases)
-    t = Table.from_numpy(Domain(attrs, var), x, None if y is None else np.asarray(y, float))
+    t = Table.from_numpy(Domain(attrs, var), x, None if y is None else np.array(y, float))
     t.name = nombre
     return t
 

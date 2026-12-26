@@ -29,14 +29,25 @@ Neighborhood Features
    nothing) or the rank correlation with a numeric target. **On the right**, how the one you click is spread in
    each class.
 
-   **How the class is kept out.** A row is never one of its neighbors. That is not enough when there are
-   identical rows: each would leave itself out of the same group, and what is missing would tell its class.
-   That is why identical rows are split into two halves with the same classes, and each half is measured with
-   the other. New rows are measured against the training ones.
+   **How the class is kept out.** A row is never one of its neighbors, but that is not enough. When several
+   rows share a neighborhood (identical rows, or almost), each one leaves only itself out, and what is missing
+   tells its class: a tree learns it. That is why the rows are split into five parts, with the classes and the
+   areas spread among them, and the columns of each row come from the rows of the other four [Bre]_. How far
+   the neighborhood reaches does not look at the class, so it uses them all. New rows are measured against all
+   the training ones.
+
+   .. note::
+
+      **Several rows of the same subject** (repeated measurements, the same patient on several days). The
+      columns no longer give the class away, but in groups of 3 to 8 almost identical rows they do not help
+      either: in our tests a tree lost between 0.02 and 0.04 of AUC with them. And if some rows of a subject
+      train the model and others test it, any model looks better than it is: keep one row per subject, or test
+      with whole subjects left out.
 
    .. warning::
 
-      **Do not test a model with the Data output.** Its columns were computed with the classes of all the rows, also those of the test. Connect **Preprocessor** to the model and test it with the original data.
+      **Do not test a model with the Data output.** Its columns were computed with the classes of all the rows,
+      also those of the test. Connect **Preprocessor** to the model and test it with the original data.
 
    **What to expect.** AUC, measured in 15 data sets with 10-fold cross-validation repeated 3 times, everything
    computed inside the training:
@@ -44,17 +55,19 @@ Neighborhood Features
    ==================== ====== =================
    Model                Alone  With the columns
    ==================== ====== =================
-   Tree                 0.832  0.829 (6–8)
-   Logistic regression  0.909  0.916 (8–6)
-   Random forest        0.902  0.900 (8–6)
+   Tree                 0.832  0.832 (6–8)
+   Logistic regression  0.909  0.916 (7–7)
+   Random forest        0.902  0.899 (7–7)
    Naive Bayes          0.907  0.914 (8–5)
-   kNN                  0.846  0.849 (9–4) ✓
+   kNN                  0.846  0.849 (8–5)
    ==================== ====== =================
 
    In parentheses, in how many of the 15 data sets it does better and worse than the model alone. ✓ and ✗: the
    difference is unlikely to be luck (Wilcoxon test, p < 0.05); there are many comparisons, so one or two may
-   still be. The probabilities of logistic regression do improve (Brier 0.170 → 0.153, better in 10 of 15). For
+   still be. The probabilities of logistic regression do improve (Brier 0.170 → 0.153, better in 11 of 15). For
    a single tree, :ref:`enhanced learner` or :ref:`subproblem learner` give more.
+
+   .. [Bre] Breiman, L. (1996). Stacked regressions. *Machine Learning* 24, 49-64.
 
 .. container:: lang-es
 
@@ -82,14 +95,25 @@ Neighborhood Features
    nada) o la correlación por rangos si el objetivo es numérico. **A la derecha**, cómo se reparte en cada
    clase la que pulses.
 
-   **Cómo se evita que la clase se cuele.** Una fila nunca es una de sus vecinas. Con filas idénticas eso no
-   basta: cada una se quitaría a sí misma del mismo grupo, y lo que falta diría su clase. Por eso las filas
-   idénticas se reparten en dos mitades con las mismas clases, y cada mitad se mide con la otra. Las filas
-   nuevas se miden contra las de entrenamiento.
+   **Cómo se evita que la clase se cuele.** Una fila nunca es una de sus vecinas, pero eso no basta. Cuando
+   varias filas comparten vecindario (idénticas, o casi), cada una se quita solo a sí misma, y lo que falta
+   dice su clase: un árbol lo aprende. Por eso las filas se reparten en cinco partes, con las clases y las
+   zonas repartidas entre ellas, y las columnas de cada fila salen de las filas de las otras cuatro [Breb]_.
+   Hasta dónde llega el vecindario no mira la clase, así que usa todas. Las filas nuevas se miden contra todas
+   las de entrenamiento.
+
+   .. note::
+
+      **Varias filas del mismo sujeto** (medidas repetidas, el mismo paciente en varios días). Las columnas ya
+      no delatan la clase, pero en grupos de 3 a 8 filas casi iguales tampoco ayudan: en nuestras pruebas un
+      árbol perdió con ellas entre 0,02 y 0,04 de AUC. Y si unas filas de un sujeto entrenan al modelo y otras
+      lo examinan, cualquier modelo parece mejor de lo que es: deja una fila por sujeto, o prueba dejando fuera
+      sujetos enteros.
 
    .. warning::
 
-      **No pruebes un modelo con la salida Data.** Sus columnas se han calculado con las clases de todas las filas, también las del examen. Conecta **Preprocessor** al modelo y pruébalo con los datos originales.
+      **No pruebes un modelo con la salida Data.** Sus columnas se han calculado con las clases de todas las
+      filas, también las del examen. Conecta **Preprocessor** al modelo y pruébalo con los datos originales.
 
    **Qué esperar.** AUC, medido en 15 conjuntos con validación cruzada de 10 repetida 3 veces, con todo
    calculado dentro del entrenamiento:
@@ -97,14 +121,16 @@ Neighborhood Features
    ==================== ====== =================
    Modelo               Solo   Con las columnas
    ==================== ====== =================
-   Árbol                0,832  0,829 (6–8)
-   Regresión logística  0,909  0,916 (8–6)
-   Bosque               0,902  0,900 (8–6)
+   Árbol                0,832  0,832 (6–8)
+   Regresión logística  0,909  0,916 (7–7)
+   Bosque               0,902  0,899 (7–7)
    Naive Bayes          0,907  0,914 (8–5)
-   kNN                  0,846  0,849 (9–4) ✓
+   kNN                  0,846  0,849 (8–5)
    ==================== ====== =================
 
    Entre paréntesis, en cuántos de los 15 conjuntos va mejor y peor que el modelo solo. ✓ y ✗: es difícil que
    la diferencia sea suerte (prueba de Wilcoxon, p < 0,05); hay muchas comparaciones, así que alguna aún podría
-   serlo. Las probabilidades de la regresión logística sí mejoran (Brier 0,170 → 0,153, mejor en 10 de 15). A
+   serlo. Las probabilidades de la regresión logística sí mejoran (Brier 0,170 → 0,153, mejor en 11 de 15). A
    un árbol solo le dan más :ref:`enhanced learner` o :ref:`subproblem learner`.
+
+   .. [Breb] Breiman, L. (1996). Stacked regressions. *Machine Learning* 24, 49-64.

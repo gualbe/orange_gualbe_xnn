@@ -169,6 +169,18 @@ class Study:
         out.trained, out.new = np.zeros(0, int), np.arange(len(out.x))
         return out
 
+    def against(self, rest, k, should_stop=None):
+        """Las filas del entrenamiento que no están en ``rest`` (máscara), medidas solo con las que
+        sí: como si fueran nuevas."""
+        out, mine = copy.copy(self), self.trained[~rest]
+        out.index = Index(self.space, self.x[self.trained[rest]])
+        out.labels, out.h = self.labels[rest], None if self.h is None else self.h[rest]
+        out.x, out.ids = self.x[mine], self.ids[mine]
+        out.near, out.at = out.index.query(out.x, k + 2, should_stop)
+        out.y, out.row = np.full(len(mine), np.nan), np.full(len(mine), -1)
+        out.trained, out.new = np.zeros(0, int), np.arange(len(mine))
+        return out
+
     def average(self, values, k, weights=UNIFORM):
         """La media de ``values`` (una fila por fila del índice) en los k vecinos de cada fila."""
         total = self.index.total(values)

@@ -68,7 +68,8 @@ class EnhancedLearner(Learner):
         if not known.all():
             data = data[known]
         parts = self.parts if self.way == COLUMNS else (SHARES,)
-        found = Neighborhood(data, self.k, parts, self.weights, self.metric, self.scaling)
+        found = Neighborhood(data, self.k, parts, self.weights, self.metric, self.scaling,
+                             crossed=self.way == COLUMNS)
         if self.way == COLUMNS:
             domain = found.extend(data.domain)
             return EnhancedModel(data.domain, [self.base(data.transform(domain))], domain)
@@ -81,10 +82,10 @@ class EnhancedLearner(Learner):
         """La etiqueta extendida de cada fila, y los modelos que la aprenden."""
         y = np.asarray(data.Y, float).ravel()
         if not found.discrete:
-            soft = self.own * y + (1 - self.own) * found.own[:, 0]
+            soft = self.own * y + (1 - self.own) * found.alone[:, 0]
             return EnhancedModel(data.domain, [self.base(self._numeric(data, soft))])
         classes = found.classes
-        soft = self.own * (y[:, None] == classes) + (1 - self.own) * found.own
+        soft = self.own * (y[:, None] == classes) + (1 - self.own) * found.alone
         prior = np.zeros(len(data.domain.class_var.values))
         prior[classes] = soft.mean(axis=0)
         if learns_numbers(self.base, data.domain):

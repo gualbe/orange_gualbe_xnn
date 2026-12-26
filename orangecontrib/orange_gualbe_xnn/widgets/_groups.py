@@ -24,7 +24,7 @@ class GroupsWidget(EnhancerWidget, openclass=True):
         self.map_view.setMinimumSize(210, 180)
         self.map_view.picked.connect(self._picked_row)
         self.map_view.pointed.connect(self._pointed)
-        self.groups_table = Table()
+        self.groups_table = Table(wrap=True)
         self.groups_table.pointed.connect(self._picked_group)
         self.groups_table.setMinimumSize(170, 90)
         self.focus = -1                             # el grupo que se destaca
@@ -35,7 +35,7 @@ class GroupsWidget(EnhancerWidget, openclass=True):
         across = QSplitter(Qt.Orientation.Horizontal)
         across.addWidget(self.map_view.framed())
         across.addWidget(self.groups_table)
-        across.setSizes([340, 530])
+        across.setSizes([300, 570])
         lay.addWidget(across)
         area = QScrollArea(widgetResizable=True, frameShape=QFrame.Shape.NoFrame)
         area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)

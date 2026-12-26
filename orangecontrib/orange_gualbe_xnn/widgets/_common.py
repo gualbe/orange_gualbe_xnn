@@ -9,9 +9,9 @@ import numbers
 
 import numpy as np
 import pyqtgraph as pg
-from AnyQt.QtCore import QSize, Qt
+from AnyQt.QtCore import QEvent, QSize, Qt
 from AnyQt.QtGui import QColor, QPalette
-from AnyQt.QtWidgets import QLabel, QVBoxLayout, QWidget
+from AnyQt.QtWidgets import QLabel, QLineEdit, QVBoxLayout, QWidget
 
 from Orange.widgets.visualize.utils.plotutils import PlotWidget
 
@@ -47,6 +47,13 @@ def percent(value, digits=0):
 
 def esc(text):
     return html.escape(str(text))
+
+
+def brief(text, most=40):
+    """Un nombre largo, sin su parte de en medio: lo que distingue a dos suele estar en una punta."""
+    text = str(text)
+    head = (most - 1) // 2
+    return text if len(text) <= most else text[:head] + "…" + text[head + 1 - most:]
 
 
 def dot(color, sign="●"):
@@ -101,7 +108,14 @@ def rule(value, color, angle=90, dash=True, width=2, movable=False):
 # -- gráficos -------------------------------------------------------------------------
 
 class NumberAxis(pg.AxisItem):
-    """Eje lineal con la coma decimal del idioma activo."""
+    """Eje lineal con la coma decimal del idioma activo. ``whole``: solo números enteros."""
+    whole = False
+
+    def tickSpacing(self, low, high, size):
+        steps = super().tickSpacing(low, high, size)
+        if not self.whole:
+            return steps
+        return [s for s in steps if s[0] >= 1 and float(s[0]).is_integer()] or [(1, 0)]
 
     def tickStrings(self, values, scale, spacing):
         digits = max(0, math.ceil(-math.log10(spacing))) if spacing > 0 else 0
@@ -141,6 +155,28 @@ def plot(left=None, bottom=None, mouse=False):
 # -- textos ---------------------------------------------------------------------------
 
 NOTE_WIDTH = 270         # lo más ancho que pide una nota: el panel izquierdo no crece después
+
+
+class Entry(QLineEdit):
+    """Una línea para escribir. El tema oscuro de Orange no dice de qué color es la pista de lo que va
+    dentro, y sale negra sobre negro."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._tint()
+
+    def _tint(self):
+        palette = self.palette()
+        ink = palette.color(QPalette.ColorRole.Text)
+        ink.setAlpha(120)
+        if palette.color(QPalette.ColorRole.PlaceholderText) != ink:
+            palette.setColor(QPalette.ColorRole.PlaceholderText, ink)
+            self.setPalette(palette)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange:
+            self._tint()
 
 
 class Note(QLabel):
