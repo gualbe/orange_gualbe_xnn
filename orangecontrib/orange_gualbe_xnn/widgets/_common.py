@@ -42,7 +42,7 @@ def short(value, digits=3):
 
 
 def percent(value, digits=0):
-    return "–" if value is None or not math.isfinite(value) else num(100 * value, digits) + " %"
+    return "–" if value is None or not math.isfinite(value) else num(100 * value, digits) + "\u00a0%"
 
 
 def esc(text):

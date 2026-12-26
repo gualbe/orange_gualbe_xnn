@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Gualberto Asencio Cortés
 # Part of orange_gualbe_xnn. See the LICENSE and NOTICE files for details.
-"""Los cuatro widgets en un workflow de Orange, como en el lienzo: crear, conectar, guardar y volver
+"""Los diez widgets en un workflow de Orange, como en el lienzo: crear, conectar, guardar y volver
 a abrir. Los tests que crean el widget a mano no ven los fallos del lienzo."""
 import io
 import os
@@ -31,7 +31,8 @@ MODULOS = ["_fuente", "Orange.widgets.evaluate.owtestandscore", "Orange.widgets.
            "Orange.widgets.model.owstack", "Orange.widgets.model.owlogisticregression",
            "Orange.widgets.data.owtable", "Orange.widgets.model.owsavemodel"] + [
     NUESTRO + ".widgets.ow" + m for m in (
-        "classspace", "neighborhoodexplorer", "xnn", "rowreliability")]
+        "classspace", "neighborhoodexplorer", "xnn", "rowreliability", "neighborhoodfeatures", "enhancedlearner",
+        "classsplitter", "subproblemlearner", "neighborhoodsubset", "supportconfidence")]
 # lo que un widget de Orange redefine a propósito
 A_PROPOSITO = {"Error", "Warning", "Information", "Inputs", "Outputs", "name", "description",
                "icon", "priority", "keywords", "settingsHandler", "settings_version", "sizeHint",
@@ -93,12 +94,34 @@ def main():
             ("OWXNN", "Model", "OWPredictions", "Predictors")):
         s.add_link(SchemeLink(nodos[de], nodos[de].output_channel(salida),
                               nodos[a], nodos[a].input_channel(entrada)))
-    for clase in ("OWClassSpace", "OWNeighborhoodExplorer", "OWRowReliability", "OWXNN"):
+    # los que mejoran otros modelos, uno detrás de otro
+    for de, salida, a, entrada in (
+            ("OWFuente", "Data", "OWNeighborhoodSubset", "Data"),
+            ("OWNeighborhoodSubset", "Data", "OWNeighborhoodFeatures", "Data"),
+            ("OWFuente", "Data", "OWEnhancedLearner", "Data"),
+            ("OWLogisticRegression", "Learner", "OWEnhancedLearner", "Learner"),
+            ("OWFuente", "Data", "OWClassSplitter", "Data"),
+            ("OWEnhancedLearner", "Learner", "OWClassSplitter", "Learner"),
+            ("OWFuente", "Data", "OWSubproblemLearner", "Data"),
+            ("OWClassSplitter", "Learner", "OWSubproblemLearner", "Learner"),
+            ("OWNeighborhoodFeatures", "Preprocessor", "OWLogisticRegression", "Preprocessor"),
+            ("OWTestAndScore", "Evaluation Results", "OWSupportConfidence", "Evaluation Results")):
+        s.add_link(SchemeLink(nodos[de], nodos[de].output_channel(salida),
+                              nodos[a], nodos[a].input_channel(entrada)))
+    for clase in ("OWClassSpace", "OWNeighborhoodExplorer", "OWRowReliability", "OWXNN", "OWNeighborhoodSubset",
+                  "OWNeighborhoodFeatures", "OWEnhancedLearner", "OWClassSplitter", "OWSubproblemLearner"):
         check(hasta(lambda c=clase: el(s, c).found is not None), "%s calcula" % clase)
     prueba = el(s, "OWTestAndScore")
     check(hasta(lambda: len(prueba.learners) == 2 and all(
         x.results is not None and x.results.success for x in map(lambda k: prueba.learners[k], prueba.learners))),
         "Test and Score prueba XNN y la pila que lo lleva")
+    for clase in ("OWEnhancedLearner", "OWClassSplitter", "OWSubproblemLearner"):
+        check(hasta(lambda c=clase: el(s, c).found is not None and el(s, c).found.model is not None
+                    and el(s, c).found.versus is not None) and not el(s, clase).found.versus.errors,
+              "%s mejora un modelo que ya viene envuelto" % clase)
+    seguro = el(s, "OWSupportConfidence")
+    check(hasta(lambda: len(seguro.trusts) == 2) and seguro.results.data is not None,
+          "Support & Confidence lee los resultados de Test and Score")
     mapa, vecinos = el(s, "OWClassSpace"), el(s, "OWNeighborhoodExplorer")
     mapa.select(np.arange(150) == 70)
     check(hasta(lambda: vecinos.found is not None and len(vecinos.found.at) == 1

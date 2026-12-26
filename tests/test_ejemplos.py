@@ -20,7 +20,9 @@ sys.path.insert(0, ASSETS)
 import ejemplos_lienzo as lienzo  # noqa: E402  (antes que nada de Orange)
 from generar_ejemplos import EJEMPLOS  # noqa: E402
 
+from Orange.classification import TreeLearner  # noqa: E402
 from Orange.evaluation import AUC, CA, CrossValidation  # noqa: E402
+from orangecontrib.orange_gualbe_xnn.core.split import SplitLearner  # noqa: E402
 from orangecontrib.orange_gualbe_xnn.core.xnn import XNNLearner  # noqa: E402
 
 from orangecanvas.preview.scanner import preview_parse, scheme_svg_thumbnail  # noqa: E402
@@ -106,7 +108,7 @@ def comprueba_contenido():
     for ejemplo in EJEMPLOS:
         for *_, texto in ejemplo["notas"]:
             check(len(texto.split("\n\n")) == 2, "en los dos idiomas: " + texto[:40])
-    ver, frente, limpiar = (abiertos[e["fichero"]] for e in EJEMPLOS)
+    ver, frente, limpiar, arbol, columnas, trozos = (abiertos[e["fichero"]] for e in EJEMPLOS)
     mapa = nodo(ver, "Class Space").found
     p, y = mapa.p, mapa.study.y
     check((p[y == 0, 0] > .5).all() and p[y > 0, 0].max() == 0, "1: setosa, sola en su vértice")
@@ -134,6 +136,28 @@ def comprueba_contenido():
     trampa, bien = notas(limpiar, "Cheating"), notas(limpiar, "Fair")
     check([round(100 * x) for x in (trampa["Tree"][0], bien["Tree"][0], bien["Clean tree"][0])] == [84, 75, 77],
           f"3: 84 % con trampa; del 75 % al 77 % sin ella {trampa} {bien}")
+
+    v = notas(arbol, "Test and Score")
+    check([round(v[n][1], 2) for n in ("Tree", "Extended labels", "By groups")] == [.71, .82, .82]
+          and max(abs(v[n][0] - v["Tree"][0]) for n in v) < .025, f"4: AUC 0,71 y 0,82 {v}")
+    w = nodo(arbol, "Support & Confidence")
+    t, i = w.trust(), w.at()
+    check(w.names[w.which] == "By groups" and w.sure_percent == 80 and
+          [round(100 * x) for x in (t.support[i], t.confidence[i], t.accuracy)] == [80, 82, 76],
+          "4: contesta al 80 % y acierta el 82 %, no el 76 %")
+
+    v = notas(columnas, "Test and Score")
+    check([round(v[n][1], 2) for n in ("kNN, all", "kNN, chosen", "Tree", "Tree, new columns")]
+          == [.89, .89, .71, .74], f"5: AUC 0,89 con todas y con las elegidas; el árbol, de 0,71 a 0,74 {v}")
+    check(nodo(columnas, "Neighborhood Subset").kept() == 6, "5: 6 variables de 13")
+
+    v = notas(trozos, "Test and Score")
+    check([round(x[1], 2) for x in v.values()] == [.70, .76], f"6: AUC 0,70 y 0,76 {v}")
+    w = nodo(trozos, "Class Splitter")
+    check([len(w.found.look.split.pieces(c)) for c in (0, 1)] == [4, 4], "6: 4 zonas en cada clase")
+    datos, solo = w.data, TreeLearner()
+    a, b = AUC(CrossValidation(k=10, random_state=0)(datos, [solo, SplitLearner(solo, "seen")]))
+    check(b < a + .005, f"6: el árbol no gana nada ({a:.3f} y {b:.3f})")
 
 comprueba_contenido()
 print("OK" if not fallos else f"FAIL: {fallos}", flush=True)

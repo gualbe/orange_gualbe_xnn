@@ -42,7 +42,7 @@ def abre(cls, ajustes=None, **entradas):
     w = cls.__new__(cls, stored_settings=ajustes) if ajustes else cls.__new__(cls)
     salidas = {}
     w.__init__()
-    for nombre, _ in vars(cls.Outputs).items():
+    for nombre in dir(cls.Outputs):                     # también las que hereda
         if nombre.startswith("_"):
             continue
         canal = getattr(w.Outputs, nombre)

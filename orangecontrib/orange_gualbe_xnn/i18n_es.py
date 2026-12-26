@@ -240,6 +240,207 @@ ES = {
     "Preprocessor to the model: it only cleans the training rows.":
         "Un modelo probado sin las filas difíciles siempre parece mejor. Para comparar bien, pasa el "
         "Preprocessor al modelo: solo limpia las filas de entrenamiento.",
+
+    # -- los que mejoran otros modelos
+    "There are too few rows to compare models.": "Hay muy pocas filas para comparar modelos.",
+    "Weights need a categorical target.": "Los pesos necesitan un objetivo categórico.",
+    "Without a target variable, only how far the neighborhood reaches can be measured.":
+        "Sin variable objetivo solo se puede medir hasta dónde llega el vecindario.",
+    "There are too few rows to compare variables.": "Hay muy pocas filas para comparar variables.",
+    "The target always has the same value.": "El objetivo siempre vale lo mismo.",
+    "it does not predict classes": "no predice clases",
+    "it failed when it was tested ({})": "falló al probarlo ({})",
+    "The results come without their rows, so there is no data to send.":
+        "Los resultados vienen sin sus filas, así que no hay datos que enviar.",
+    "There are no models in these results.": "No hay modelos en estos resultados.",
+    "it has no answers to look at": "no tiene respuestas que mirar",
+    "Connect a Learner, such as Tree or Logistic Regression.":
+        "Conecta un Learner, como Tree o Logistic Regression.",
+    "The Learner is already available. Connect data to see whether it helps.":
+        "El Learner ya está disponible. Conecta datos para ver si ayuda.",
+    "{}: {}.": "{}: {}.",
+    "AUC": "AUC",
+    "The models are compared with a sample of {} rows.":
+        "Los modelos se comparan con una muestra de {} filas.",
+    "{} failed: {}.": "{} ha fallado: {}.",
+    "Does it help this model?": "¿Ayuda a este modelo?",
+    "Comparing the models…": "Comparando los modelos…",
+    "But it does not improve on always giving the same answer.":
+        "Pero no mejora a contestar siempre lo mismo.",
+    "With this measure, «{}» does better.": "Con esta medida, «{}» lo hace mejor.",
+    "{}: {} against {} alone (difference {}, give or take {}).":
+        "{}: {} frente a {} del modelo solo (diferencia {}, con un margen de {}).",
+    "This Learner cannot work with these data: {}.": "Este Learner no puede con estos datos: {}.",
+    "Yes, it helps.": "Sí, ayuda.",
+    "No, it makes it worse.": "No, lo empeora.",
+    "There is no clear difference.": "No hay una diferencia clara.",
+    "Each small dot is one part of the data, predicted by a model trained with the rest; the big one is their mean. Dashed: blue, the model alone; grey, always the same answer.":
+        "Cada punto pequeño es una parte de los datos, predicha por un modelo entrenado con el resto; el grande es su media. A trazos: en azul, el modelo solo; en gris, contestar siempre lo mismo.",
+    "it failed": "ha fallado",
+    "better": "mejor",
+    "worse": "peor",
+    "about the same": "parecido",
+    "Error of the probabilities (Brier)": "Error de las probabilidades (Brier)",
+    "Error (RMSE)": "Error (RMSE)",
+    "Mean absolute error": "Error absoluto medio",
+    "With its classes split": "Con las clases partidas",
+    "Nothing is split, so the model is the same one.":
+        "No se parte nada, así que el modelo es el mismo.",
+    "Connect data with a categorical target.": "Conecta datos con un objetivo categórico.",
+    "Zone": "Zona",
+    "What sets it apart": "En qué se distingue",
+    "The rows, seen from where they differ the most: {} of the differences.":
+        "Las filas, vistas desde donde más se diferencian: el {} de las diferencias.",
+    "The largest class was {} times the smallest; now, the largest zone is {} times.":
+        "La clase mayor era {} veces la menor; ahora, la zona mayor es {} veces la menor.",
+    "Learner": "Learner",
+    "Split the classes": "Partir las clases",
+    "No class is split: {}": "No se parte ninguna clase: {}",
+    "no separate zones are seen in any of them.": "en ninguna se ven zonas separadas.",
+    "{} classes are split:": "Se parten {} clases:",
+    "not split": "sin partir",
+    "they are of similar sizes.": "tienen tamaños parecidos.",
+    "there would be fewer than {} rows in each zone.": "quedarían menos de {} filas en cada zona.",
+    "{} into {}": "{} en {}",
+    "Where separate zones are seen": "Donde se ven zonas separadas",
+    "The large ones, to match the smallest": "Las grandes, para igualar a la menor",
+    "All of them, into as many": "Todas, en las mismas zonas",
+    "Zones, at most": "Zonas, como mucho",
+    "Seed": "Semilla",
+    "This Learner takes no weights: rows are repeated, up to {} times.":
+        "Este Learner no admite pesos: se repiten filas, hasta {} veces.",
+    "How the neighbors help": "Cómo ayudan los vecinos",
+    "Extended labels": "Etiquetas extendidas",
+    "More columns": "Más columnas",
+    "Weights": "Pesos",
+    "Instead of the class of each row, the model learns a mix of its class and those of its neighbors.":
+        "En vez de la clase de cada fila, el modelo aprende una mezcla de su clase y las de sus vecinos.",
+    "The variables of the model get new ones: the votes of the neighbors, how near each class is and how far the neighborhood reaches.":
+        "El modelo recibe variables nuevas: los votos de los vecinos, lo cerca que está cada clase y hasta dónde llega el vecindario.",
+    "The more neighbors agree with the class of a row, the more it weighs.":
+        "Cuantos más vecinos coinciden con la clase de una fila, más pesa.",
+    "It learns what its neighborhood says": "Aprende lo que dice el vecindario",
+    "It sees what its neighborhood says": "Ve lo que dice el vecindario",
+    "Reliable rows count more": "Las filas fiables cuentan más",
+    "How its neighbors vote": "Qué votan sus vecinos",
+    "How far its neighborhood reaches": "Hasta dónde llega su vecindario",
+    "There are no rows.": "No hay filas.",
+    "Data and Reference Data have no variables in common.":
+        "Data y Reference Data no tienen variables en común.",
+    "No row counts itself among its neighbors. To test a model with them, give it the Preprocessor: with this table, the test rows would have helped to compute the others.":
+        "Ninguna fila se cuenta entre sus vecinos. Para probar un modelo con ellas, dale el Preprocessor: con esta tabla, las filas de prueba habrían ayudado a calcular las demás.",
+    "There are only {} rows, so the number of neighbors is lowered to {}: with more, the class would be "
+    "given away.":
+        "Solo hay {} filas, así que los vecinos se bajan a {}: con más, se delataría la clase.",
+    "These variables are missing in Data and count as unknown: {}.":
+        "Estas variables faltan en Data y cuentan como desconocidas: {}.",
+    "Part of the rows of each class": "Parte de las filas de cada clase",
+    "Part of the rows": "Parte de las filas",
+    "What it tells on its own": "Lo que dice ella sola",
+    "new": "nuevas",
+    "the ones it had": "las que ya tenía",
+    "Each point is a row": "Cada punto es una fila",
+    "Connect data to add columns to it. The Preprocessor is already available.":
+        "Conecta datos para añadirles columnas. El Preprocessor ya está disponible.",
+    "{} new columns, measured with {} neighbors.": "{} columnas nuevas, medidas con {} vecinos.",
+    "On its own, the one that tells the most is {} ({}).": "La que más dice ella sola es {} ({}).",
+    "New columns": "Columnas nuevas",
+    "The neighbors are looked for in Reference Data ({} rows).":
+        "Los vecinos se buscan en Reference Data ({} filas).",
+    "Of those it had, {} ({}).": "De las que ya tenía, {} ({}).",
+    "Area under the ROC curve: 0.5 tells nothing, 1 tells it all":
+        "Área bajo la curva ROC: 0,5 no dice nada y 1 lo dice todo",
+    "Correlation with the target, without its sign": "Correlación con el objetivo, sin su signo",
+    "As metas, what its own class says": "En las metas, lo que dice su propia clase",
+    "The share of its neighbors that are of its class, and its type. A model must not use them: they give the class away.":
+        "La parte de sus vecinos que es de su clase, y su tipo. Un modelo no debe usarlas: delatan la clase.",
+    "Number of variables": "Número de variables",
+    "Merit": "Mérito",
+    "<b>{}</b> of the {} variables, with a merit of {}.":
+        "<b>{}</b> de las {} variables, con un mérito de {}.",
+    "The merit goes from 0 to 1, and it is what was used to choose. To know what to expect, give the Preprocessor to a model in Test and Score: it repeats the search with the training rows.":
+        "El mérito va de 0 a 1 y es lo que se ha usado para elegir. Para saber qué esperar, dale el Preprocessor a un modelo en Test and Score: repite la búsqueda con las filas de entrenamiento.",
+    "There are {} rows: the search uses a sample of {}.":
+        "Hay {} filas: la búsqueda usa una muestra de {}.",
+    "the best found": "lo mejor encontrado",
+    "all the variables": "todas las variables",
+    "with the classes shuffled": "con las clases barajadas",
+    "Up to it": "Hasta ella",
+    "On its own": "Ella sola",
+    "kept": "se quedan",
+    "left out": "quedan fuera",
+    "Connect data with a target to look for its variables. The Preprocessor is already available.":
+        "Conecta datos con un objetivo para buscar sus variables. El Preprocessor ya está disponible.",
+    "With all of them, {}. Looking for them with the classes shuffled, {}.":
+        "Con todas, {}. Buscándolas con las clases barajadas, {}.",
+    "There is hardly any difference with chance: these variables say little about the target.":
+        "Apenas hay diferencia con el azar: estas variables dicen poco del objetivo.",
+    "They do not reach what all of them give together.": "No llegan a lo que dan todas juntas.",
+    "They do as well as all of them, with fewer variables.":
+        "Valen tanto como todas, con menos variables.",
+    "They do better than all of them: the others blur the neighborhoods.":
+        "Van mejor que todas: las demás emborronan los vecindarios.",
+    "With this variable and those above it": "Con esta variable y las de encima",
+    "Those that are needed": "Las que hagan falta",
+    "As many as I say": "Las que yo diga",
+    "Variables to keep": "Variables que se quedan",
+    "Variables": "Variables",
+    "{} groups, of {} to {} rows.": "{} grupos, de {} a {} filas.",
+    "One for each group": "Uno para cada grupo",
+    "The model of all the rows is used in {} groups, where there are fewer than {} rows or it could not be trained.":
+        "En {} grupos se usa el modelo de todas las filas: hay menos de {} filas o no se ha podido entrenar.",
+    "Group {}": "Grupo {}",
+    "Group": "Grupo",
+    "The rows, by what their neighbors say.": "Las filas, según lo que dicen sus vecinos.",
+    "There are not enough different rows for more.": "No hay filas distintas para más.",
+    "These groups come from the classes of the neighbors, never from that of the row.":
+        "Estos grupos salen de las clases de los vecinos, nunca de la de la fila.",
+    "Connect data with a target.": "Conecta datos con un objetivo.",
+    "Groups": "Grupos",
+    "{} of the rows are in between: several models answer them.":
+        "El {} de las filas está entre varios grupos: las contestan varios modelos.",
+    "{}, a single model": "{}, un solo modelo",
+    "Accuracy in the rows of this group, predicted without them":
+        "Acierto en las filas de este grupo, predichas sin ellas",
+    "Error (RMSE) in the rows of this group, predicted without them":
+        "Error (RMSE) en las filas de este grupo, predichas sin ellas",
+    "Rows with similar values": "Filas con valores parecidos",
+    "Rows with similar neighborhoods": "Filas con vecindarios parecidos",
+    "Rows in between belong to several": "Las de en medio son de varios",
+    "Single": "Uno solo",
+    "By groups": "Por grupos",
+    "Support: rows it answers (%)": "Soporte: filas a las que contesta (%)",
+    "Confidence: right among them (%)": "Confianza: aciertos entre ellas (%)",
+    "It is surer when it is right than when it is wrong {} of the times; 50 % would be chance.":
+        "Está más seguro cuando acierta que cuando falla el {} de las veces; el azar sería el 50 %.",
+    "Class by class": "Clase por clase",
+    "No row reaches that: it would answer none.":
+        "Ninguna fila llega a eso: no contestaría a ninguna.",
+    "It answers": "Contesta",
+    "Right among them": "Aciertos entre ellas",
+    "Answering them all": "Contestando a todas",
+    "Connect the Evaluation Results of Test and Score or Predictions.":
+        "Conecta los Evaluation Results de Test and Score o de Predictions.",
+    "It answers <b>{}</b> of the rows ({} of {}) and gets <b>{}</b> of them right.":
+        "Contesta al <b>{}</b> de las filas ({} de {}) y acierta el <b>{}</b> de ellas.",
+    "Answering them all, {}.": "Contestando a todas, el {}.",
+    "The bar was set with these same rows: with new ones, expect a little less.":
+        "El listón se ha puesto con estas mismas filas: con otras nuevas, espera un poco menos.",
+    "Model": "Modelo",
+    "Answer when": "Contestar cuando",
+    "answering all the rows": "contestando a todas las filas",
+    "The true figure may well be between {} and {}.":
+        "La cifra verdadera puede estar entre el {} y el {}.",
+    "Of the {} it leaves out, it would have got {} right.":
+        "De las {} que deja, habría acertado el {}.",
+    "That means answering from a probability of {}.":
+        "Eso es contestar a partir de una probabilidad del {}.",
+    "Its confidence says nothing about whether it is right.":
+        "Su seguridad no dice nada de si acierta.",
+    "Model {}": "Modelo {}",
+    "It is at least this sure": "Está al menos así de seguro",
+    "The surest rows, up to": "Las filas más seguras, hasta",
+    "It gets right at least": "Acierta al menos",
 }
 
 #: con una cantidad de 1: (cuál de los datos es, en inglés, en español)
@@ -262,4 +463,6 @@ ONE = {
         "<b>{}</b> etiqueta parece errónea ({}): entre sus vecinos, otra clase gana por un {} o más."),
     "<b>{}</b> rows are set aside and {} stay.": (
         0, "<b>{}</b> row is set aside and {} stay.", "Se aparta <b>{}</b> fila y quedan {}."),
+    "{} classes are split:": (0, "{} class is split:", "Se parte {} clase:"),
+    "{} groups, of {} to {} rows.": (0, "{} group, of {} to {} rows.", "{} grupo, de {} a {} filas."),
 }

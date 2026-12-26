@@ -19,10 +19,11 @@ nearest neighbor algorithms. NIPS 6, 184-191.
 """
 import numpy as np
 
-from Orange.base import Learner, Model
+from Orange.base import Learner
 
 from ..i18n import LocalizedError
 from .cancel import check
+from .models import Wrapped
 from .neighbors import UNIFORM, WEIGHTS, Index, sweep
 from .profile import cells, geometric, nearest_to, one_hot
 from .space import EUCLIDEAN, METRICS, SCALINGS, STD, Space, dense
@@ -204,7 +205,7 @@ def leave_one_out(labels, k_max, weights, discrete, should_stop=None, progress=N
     return Curve(ks, first, second)
 
 
-class XNNModel(Model):
+class XNNModel(Wrapped):
     """Guarda los puntos de entrenamiento, lo que vota cada uno y cómo medir la distancia."""
 
     def __init__(self, domain, index, labels, discrete, k, weights, errors=None):
@@ -216,14 +217,6 @@ class XNNModel(Model):
         #: con un k por fila, el error medio de cada k en cada punto y en todos
         self.errors = None if errors is None else (
             index.total(errors.astype(float)) / index.size[:, None], errors.mean(axis=0))
-
-    def data_to_model_domain(self, data, *args, **kwargs):
-        """Orange da por iguales dos nominales con los valores en otro orden, y no las convierte."""
-        mine = {v.name: v.values for v in self.original_domain.attributes if v.is_discrete}
-        if any(v.is_discrete and mine.get(v.name, v.values) != v.values
-               for v in data.domain.attributes):
-            data = data.transform(self.original_domain)
-        return super().data_to_model_domain(data, *args, **kwargs)
 
     def choose(self, found):
         """El k de cada fila nueva."""

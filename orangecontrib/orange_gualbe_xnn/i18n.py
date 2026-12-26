@@ -117,7 +117,7 @@ class LocalizedMessage:
 
     def text(self):
         """En el idioma activo, también los mensajes que lleve dentro."""
-        return say(self.key, *(v.text() if isinstance(v, LocalizedMessage) else v
+        return say(self.key, *(v.text() if isinstance(v, (LocalizedMessage, LocalizedError)) else v
                                for v in self.fmt))
 
     def __repr__(self):

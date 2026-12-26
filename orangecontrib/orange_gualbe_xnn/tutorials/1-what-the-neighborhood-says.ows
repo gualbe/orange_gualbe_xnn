@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<scheme version="2.0" title="Extended Nearest Neighbors 1: what the neighborhood says" description="The four widgets with the iris data: the map of the classes, a row and its neighbors, the doubtful rows and the model. / Los cuatro widgets con los datos iris: el mapa de las clases, una fila y sus vecinos, las filas dudosas y el modelo.">
+<scheme version="2.0" title="Extended Nearest Neighbors 1: what the neighborhood says" description="The four basic widgets with the iris data: the map of the classes, a row and its neighbors, the doubtful rows and the model. / Los cuatro widgets básicos con los datos iris: el mapa de las clases, una fila y sus vecinos, las filas dudosas y el modelo.">
 	<nodes>
 		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(110, 260)" />
 		<node id="1" name="Class Space" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owclassspace.OWClassSpace" project_name="orange_gualbe_xnn" version="" title="Class Space" position="(330, 130)" />

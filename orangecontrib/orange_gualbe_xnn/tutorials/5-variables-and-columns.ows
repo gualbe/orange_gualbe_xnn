@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Extended Nearest Neighbors 5: fewer variables, or new ones" description="The variables that are enough for the neighbors, and new columns with what the neighbors say, tested without cheating. / Las variables que bastan a los vecinos, y columnas nuevas con lo que dicen los vecinos, probadas sin hacer trampa.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(110, 300)" />
+		<node id="1" name="Neighborhood Subset" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owneighborhoodsubset.OWNeighborhoodSubset" project_name="orange_gualbe_xnn" version="" title="Neighborhood Subset" position="(320, 130)" />
+		<node id="2" name="Neighborhood Features" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owneighborhoodfeatures.OWNeighborhoodFeatures" project_name="orange_gualbe_xnn" version="" title="Neighborhood Features" position="(320, 300)" />
+		<node id="3" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="kNN, chosen" position="(520, 90)" />
+		<node id="4" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="kNN, all" position="(520, 190)" />
+		<node id="5" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree, new columns" position="(520, 300)" />
+		<node id="6" name="Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Tree" position="(520, 400)" />
+		<node id="7" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score" position="(750, 240)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="2" source_node_id="1" sink_node_id="3" source_channel="Preprocessor" sink_channel="Preprocessor" enabled="true" source_channel_id="preprocessor" sink_channel_id="preprocessor" />
+		<link id="3" source_node_id="2" sink_node_id="5" source_channel="Preprocessor" sink_channel="Preprocessor" enabled="true" source_channel_id="preprocessor" sink_channel_id="preprocessor" />
+		<link id="4" source_node_id="0" sink_node_id="7" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="train_data" />
+		<link id="5" source_node_id="3" sink_node_id="7" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="6" source_node_id="4" sink_node_id="7" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="7" source_node_id="5" sink_node_id="7" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="8" source_node_id="6" sink_node_id="7" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="9" source_node_id="0" sink_node_id="3" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="10" source_node_id="0" sink_node_id="4" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(840, 60, 400, 220)" font-family="Helvetica" font-size="14">6 of the 13 variables are enough for the neighbors: kNN gets an AUC of 0.89 with them and with all. The Preprocessor repeats the search in each fold, only with the training rows. Choosing with all the rows and testing afterwards would be cheating.
+
+A los vecinos les bastan 6 de las 13 variables: el kNN saca un AUC de 0,89 con ellas y con todas. El Preprocessor repite la búsqueda en cada partición, solo con las filas de entrenamiento. Elegir con todas las filas y probar después sería hacer trampa.</text>
+		<text id="1" type="text/plain" rect="(700, 380, 420, 170)" font-family="Helvetica" font-size="14">The new columns take the tree from 0.71 to 0.74: too little to be sure. A tree gains more with Enhanced Learner, as in the previous example.
+
+Las columnas nuevas llevan el árbol de 0,71 a 0,74: muy poco para estar seguros. Un árbol gana más con Enhanced Learner, como en el ejemplo anterior.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVTwEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwRaGVhcnRfZGlzZWFz
+ZS50YWKUjAV0aXRsZZRoCowFc2hlZXSUaAqMC2ZpbGVfZm9ybWF0lE51YmGMC3JlY2VudF91cmxz
+lF2UjBNzYXZlZFdpZGdldEdlb21ldHJ5lE6MC3NoZWV0X25hbWVzlH2UjAZzb3VyY2WUSwCMA3Vy
+bJRoCowNZG9tYWluX2VkaXRvcpR9lIwLX192ZXJzaW9uX1+USwGMEGNvbnRleHRfc2V0dGluZ3OU
+XZR1Lg==
+</properties>
+		<properties node_id="1" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'k': 10, 'metric_key': 'euclidean', 'most': 20, 'savedWidgetGeometry': None, 'scaling_key': 'std', 'size_mode': 'auto', 'wanted': 3, '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'auto_apply': True, 'by_distance': False, 'controlAreaVisible': True, 'k': 10, 'metric_key': 'euclidean', 'savedWidgetGeometry': None, 'scaling_key': 'std', 'use_nearest': True, 'use_reach': True, 'use_shares': True, 'with_own': False, '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'by_distance': False, 'choose_by': 'quadratic', 'controlAreaVisible': True, 'given_name': 'kNN, chosen', 'k_mode': 'fixed', 'k_most': 30, 'k_value': 10, 'label': 'plain', 'metric_key': 'euclidean', 'own_percent': 50, 'profile_k': 10, 'savedWidgetGeometry': None, 'scaling_key': 'std', '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'by_distance': False, 'choose_by': 'quadratic', 'controlAreaVisible': True, 'given_name': 'kNN, all', 'k_mode': 'fixed', 'k_most': 30, 'k_value': 10, 'label': 'plain', 'metric_key': 'euclidean', 'own_percent': 50, 'profile_k': 10, 'savedWidgetGeometry': None, 'scaling_key': 'std', '__version__': 1}</properties>
+		<properties node_id="5" format="literal">{'auto_apply': True, 'binary_trees': True, 'controlAreaVisible': True, 'learner_name': 'Tree, new columns', 'limit_depth': True, 'limit_majority': True, 'limit_min_internal': True, 'limit_min_leaf': True, 'max_depth': 100, 'min_internal': 5, 'min_leaf': 2, 'savedWidgetGeometry': None, 'sufficient_majority': 95, '__version__': 1}</properties>
+		<properties node_id="6" format="literal">{'auto_apply': True, 'binary_trees': True, 'controlAreaVisible': True, 'learner_name': 'Tree', 'limit_depth': True, 'limit_majority': True, 'limit_min_internal': True, 'limit_min_leaf': True, 'max_depth': 100, 'min_internal': 5, 'min_leaf': 2, 'savedWidgetGeometry': None, 'sufficient_majority': 95, '__version__': 1}</properties>
+		<properties node_id="7" format="literal">{'comparison_criterion': 0, 'controlAreaVisible': True, 'cv_stratified': True, 'n_folds': 3, 'n_repeats': 3, 'resampling': 0, 'rope': 0.1, 'sample_size': 9, 'savedWidgetGeometry': None, 'shuffle_stratified': True, 'use_rope': False, 'score_table': {'show_score_hints': {'Model_': True, 'Train_': False, 'Test_': False, 'CA': True, 'PrecisionRecallFSupport': True, 'TargetScore': True, 'Precision': True, 'Recall': True, 'F1': True, 'AUC': True, 'LogLoss': False, 'Specificity': False, 'MatthewsCorrCoefficient': True, 'MSE': True, 'RMSE': True, 'MAE': True, 'MAPE': True, 'SMAPE': True, 'R2': True, 'CVRMSE': False, 'ClusteringScore': True, 'Silhouette': True, 'AdjustedMutualInfoScore': True}}, '__version__': 4, 'context_settings': []}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

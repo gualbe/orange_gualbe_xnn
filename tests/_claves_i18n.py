@@ -14,7 +14,8 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "orangecon
                     "orange_gualbe_xnn")
 LLAMADAS = {"tr", "say", "LocalizedMessage", "LocalizedError"}
 NO_SE_TRADUCEN = {"XNN", "RMSE ", "XNN Rank", "XNN Distance", "XNN Vote",
-                  "XNN Difficulty", "XNN Lead", " XNN"}
+                  "XNN Difficulty", "XNN Lead", " XNN", "00,0 %", "XNN Own Share", "XNN Right", "XNN %s", "Merit up to it", "Merit on its own",
+                  "Group %d", "Neighborhood Subset"}
 #: palabras sueltas en minúsculas y lo que se dice con una función
 SUELTAS = {"ordinary kNN": "owxnn.py",
            "Safe": "profile.py", "Borderline": "profile.py", "Rare": "profile.py", "Outlier": "profile.py",

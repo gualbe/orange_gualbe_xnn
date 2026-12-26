@@ -18,6 +18,8 @@ el punto sale de él.
 Tipos de fila: Napierala, K. y Stefanowski, J. (2016). Types of minority class examples and their
 influence on learning classifiers from imbalanced data. J. Intell. Inf. Syst. 46, 563-597.
 """
+import copy
+
 import numpy as np
 
 from ..i18n import LocalizedError
@@ -119,12 +121,14 @@ class Study:
     """
 
     def __init__(self, table, k, metric=EUCLIDEAN, scaling=STD, use_class=True, should_stop=None,
-                 progress=None, new=None):
-        """``new``: máscara de las filas que se miran como nuevas aunque tengan clase."""
+                 progress=None, new=None, space=None):
+        """``new``: máscara de las filas que se miran como nuevas aunque tengan clase.
+        ``space``: la distancia ya aprendida, si no se quiere aprender de estas filas."""
         var = table.domain.class_var if use_class else None
         self.discrete = var is not None and var.is_discrete
         self.classes = len(var.values) if self.discrete else 0
         self.y = np.full(len(table), np.nan) if var is None else np.array(table.Y, float)
+        self.ids = np.asarray(table.ids)
         self.trained = np.arange(len(table)) if var is None else np.flatnonzero(np.isfinite(self.y))
         if new is not None:
             self.trained = self.trained[~new[self.trained]]
@@ -132,7 +136,7 @@ class Study:
             raise LocalizedError("At least 2 rows are needed.")
         if len(self.trained) < 2:
             raise LocalizedError("At least 2 rows with a class are needed.")
-        self.space = Space(table[self.trained], metric, scaling)
+        self.space = space or Space(table[self.trained], metric, scaling)
         x = dense(table.X)
         self.x = self.space.encode(x)
         self.index = Index(self.space, self.x[self.trained])
@@ -148,10 +152,22 @@ class Study:
             late, of_row = self.index.query(self.x[new], k + 2, should_stop)
             self.at[new] = len(self.near) + of_row
             self.near = Both(self.near, late)
-        self.h = one_hot(self.y[self.trained], self.classes) if self.discrete else None
+        #: la clase de las filas del índice
+        self.labels = self.y[self.trained]
+        self.h = one_hot(self.labels, self.classes) if self.discrete else None
 
     def __len__(self):
         return len(self.row)
+
+    def others(self, x, k, should_stop=None):
+        """Lo mismo para otras filas, todas nuevas, con los mismos vecinos posibles. ``x``: sus
+        variables, tal como están en la tabla."""
+        out = copy.copy(self)
+        out.x = self.space.encode(x)
+        out.near, out.at = self.index.query(out.x, k + 2, should_stop)
+        out.y, out.row = np.full(len(out.x), np.nan), np.full(len(out.x), -1)
+        out.trained, out.new = np.zeros(0, int), np.arange(len(out.x))
+        return out
 
     def average(self, values, k, weights=UNIFORM):
         """La media de ``values`` (una fila por fila del índice) en los k vecinos de cada fila."""
@@ -170,10 +186,11 @@ class Study:
 
     def nearest(self, y=None, should_stop=None, progress=None):
         """Distancia de cada fila a la más cercana de cada clase, sin contarse a sí misma."""
-        y = self.y[self.trained] if y is None else y
-        near = self.index.by_class(y, self.classes, None, should_stop, progress)
+        y = self.labels if y is None else y
         out = np.empty((len(self), self.classes))
-        out[self.trained] = nearest_to(near[self.index.of_row], y.astype(int))
+        if len(self.trained):
+            near = self.index.by_class(y, self.classes, None, should_stop, progress)
+            out[self.trained] = nearest_to(near[self.index.of_row], y.astype(int))
         if len(self.new):
             out[self.new] = self.index.by_class(y, self.classes, self.x[self.new],
                                                 should_stop)[:, :, 0]
