@@ -49,6 +49,11 @@ Neighborhood Features
       **Do not test a model with the Data output.** Its columns were computed with the classes of all the rows,
       also those of the test. Connect **Preprocessor** to the model and test it with the original data.
 
+      In Orange, Logistic Regression
+      and Naive Bayes stop preparing the data by themselves when they get a Preprocessor. The first then fails with
+      categories or missing values, and the second, with numbers. These columns are numbers: to give them to
+      either of the two, use :ref:`enhanced learner`, which does not have this problem.
+
    **What to expect.** AUC, measured in 15 data sets with 10-fold cross-validation repeated 3 times, everything
    computed inside the training:
 
@@ -114,6 +119,11 @@ Neighborhood Features
 
       **No pruebes un modelo con la salida Data.** Sus columnas se han calculado con las clases de todas las
       filas, también las del examen. Conecta **Preprocessor** al modelo y pruébalo con los datos originales.
+
+      En Orange, Logistic
+      Regression y Naive Bayes dejan de preparar los datos por su cuenta cuando reciben un Preprocessor. La primera
+      falla entonces con categorías o huecos, y el segundo, con números. Estas columnas son números: para dárselas
+      a cualquiera de los dos usa :ref:`enhanced learner`, que no tiene ese problema.
 
    **Qué esperar.** AUC, medido en 15 conjuntos con validación cruzada de 10 repetida 3 veces, con todo
    calculado dentro del entrenamiento:

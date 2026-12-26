@@ -59,6 +59,11 @@ Neighborhood Subset
       Choosing variables with all the rows and then testing a model is cheating: the test rows helped to
       choose. Connect **Preprocessor** to the model.
 
+      In Orange, Logistic Regression
+      and Naive Bayes stop preparing the data by themselves when they get a Preprocessor. The first then fails with
+      categories or missing values, and the second, with numbers. Use Continuize and Impute first, or
+      Discretize for Naive Bayes.
+
    .. [KJ] Kohavi, R. and John, G. H. (1997). Wrappers for feature subset selection. *Artificial Intelligence* 97, 273-324.
 
 .. container:: lang-es
@@ -116,5 +121,10 @@ Neighborhood Subset
 
       Elegir variables con todas las filas y después probar un modelo es hacer trampa: las filas del examen han
       ayudado a elegir. Conecta **Preprocessor** al modelo.
+
+      En Orange, Logistic
+      Regression y Naive Bayes dejan de preparar los datos por su cuenta cuando reciben un Preprocessor. La primera
+      falla entonces con categorías o huecos, y el segundo, con números. Usa antes Continuize e Impute, o
+      Discretize para Naive Bayes.
 
    .. [KJb] Kohavi, R. y John, G. H. (1997). Wrappers for feature subset selection. *Artificial Intelligence* 97, 273-324.

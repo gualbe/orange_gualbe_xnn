@@ -37,6 +37,16 @@ Add-ons… → Add more…**, type `orange_gualbe_xnn`, and restart Orange.
 
 The method and its references are explained in the help of each widget.
 
+### User manual
+
+What can and cannot be done, the ideas you need, the ten widgets control by control, when each one helps and when it does
+not, and eleven step-by-step exercises with their screenshots and solutions. **The manual is in Spanish**; the help of
+each widget (F1) is in English and Spanish.
+
+- [Manual on the web (Spanish)](https://gualbe.github.io/orange_gualbe_xnn/), with a search box
+- [Manual in PDF (Spanish)](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.pdf)
+- [Manual in Word (Spanish)](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.docx)
+
 ## Español
 
 Add-on para [Orange Data Mining](https://orangedatamining.com/): **lo que el vecindario de cada fila dice de su
@@ -85,6 +95,15 @@ ningún modelo y partir las clases solo ayuda a naive Bayes. Cada widget enseña
 
 Se explica en la ayuda de cada widget, con sus referencias bibliográficas.
 
+### Manual de usuario
+
+Qué se puede hacer y qué no, las ideas necesarias, los diez widgets control a control, cuándo ayuda cada uno y cuándo no,
+y once ejercicios paso a paso, con sus capturas y sus soluciones.
+
+- [Manual en la web](https://gualbe.github.io/orange_gualbe_xnn/), con buscador
+- [Manual en PDF](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.pdf)
+- [Manual en Word](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.docx)
+
 ### Workflows de ejemplo
 
 En Orange, menú **Help → Example Workflows**: el título de los ejemplos de este
@@ -116,6 +135,12 @@ python -m sphinx -b html doc orangecontrib/orange_gualbe_xnn/_help/html
 
 Las capturas las hace `assets/capturas_ayuda.py`, y las cifras, `assets/medir_xnn.py`,
 `assets/medir_limpieza.py`, `assets/medir_mejoras.py` y `assets/medir_azar.py`.
+
+### Manual de usuario: cómo se rehace
+
+El manual en Word y PDF (`manual/`) y su versión web (`docs/`, para GitHub Pages) salen de los mismos textos con
+`manual/fuentes/generar.sh`; no se editan a mano. Con `--capturas` repite además los ejercicios con los widgets reales, y
+falla si alguna cifra ha cambiado. No confundas `docs/` con `doc/`, la ayuda de los widgets.
 
 ### Mantenimiento y publicación en PyPI
 

@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Extended Nearest Neighbors 2: XNN against ordinary kNN" description="The same neighbors, voting with their label or with their neighborhood too, tested by cross-validation. / Los mismos vecinos, votando con su etiqueta o también con su vecindario, con validación cruzada.">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(110, 260)" />
+		<node id="1" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="XNN" position="(330, 110)" />
+		<node id="2" name="XNN" qualified_name="orangecontrib.orange_gualbe_xnn.widgets.owxnn.OWXNN" project_name="orange_gualbe_xnn" version="" title="Ordinary kNN" position="(330, 260)" />
+		<node id="3" name="Constant" qualified_name="Orange.widgets.model.owconstant.OWConstant" project_name="Orange3" version="" title="Constant" position="(330, 410)" />
+		<node id="4" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score" position="(560, 260)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="4" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="train_data" />
+		<link id="1" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="2" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="3" source_node_id="1" sink_node_id="4" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="4" source_node_id="2" sink_node_id="4" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="5" source_node_id="3" sink_node_id="4" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(660, 120, 380, 250)" font-family="Helvetica" font-size="14">With 3 neighbors, ordinary kNN only knows four probabilities: 0, 1/3, 2/3 and 1. XNN knows many more, and orders the patients better: AUC 0.89 against 0.86. The accuracy (CA) hardly changes.
+
+Con 3 vecinos, el kNN normal solo conoce cuatro probabilidades: 0, 1/3, 2/3 y 1. XNN conoce muchas más y ordena mejor a los pacientes: AUC 0,89 frente a 0,86. El acierto (CA) apenas cambia.</text>
+		<text id="1" type="text/plain" rect="(380, 480, 520, 150)" font-family="Helvetica" font-size="14">Try 20 neighbors in both: the advantage goes away. XNN is for when there are few neighbors to ask, not a kNN that always wins.
+
+Prueba con 20 vecinos en los dos: la ventaja desaparece. XNN es para cuando hay pocos vecinos a los que preguntar, no un kNN que gane siempre.</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVTwEAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjACUjAZwcmVmaXiUjA9zYW1wbGUtZGF0YXNldHOUjAdyZWxwYXRolIwRaGVhcnRfZGlzZWFz
+ZS50YWKUjAV0aXRsZZRoCowFc2hlZXSUaAqMC2ZpbGVfZm9ybWF0lE51YmGMC3JlY2VudF91cmxz
+lF2UjBNzYXZlZFdpZGdldEdlb21ldHJ5lE6MC3NoZWV0X25hbWVzlH2UjAZzb3VyY2WUSwCMA3Vy
+bJRoCowNZG9tYWluX2VkaXRvcpR9lIwLX192ZXJzaW9uX1+USwGMEGNvbnRleHRfc2V0dGluZ3OU
+XZR1Lg==
+</properties>
+		<properties node_id="1" format="literal">{'by_distance': False, 'choose_by': 'quadratic', 'controlAreaVisible': True, 'given_name': 'XNN', 'k_mode': 'fixed', 'k_most': 30, 'k_value': 3, 'label': 'extended', 'metric_key': 'euclidean', 'own_percent': 50, 'profile_k': 10, 'savedWidgetGeometry': None, 'scaling_key': 'std', '__version__': 1}</properties>
+		<properties node_id="2" format="literal">{'by_distance': False, 'choose_by': 'quadratic', 'controlAreaVisible': True, 'given_name': 'Ordinary kNN', 'k_mode': 'fixed', 'k_most': 30, 'k_value': 3, 'label': 'plain', 'metric_key': 'euclidean', 'own_percent': 50, 'profile_k': 10, 'savedWidgetGeometry': None, 'scaling_key': 'std', '__version__': 1}</properties>
+		<properties node_id="3" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': '', 'savedWidgetGeometry': None, '__version__': 1}</properties>
+		<properties node_id="4" format="literal">{'comparison_criterion': 0, 'controlAreaVisible': True, 'cv_stratified': True, 'n_folds': 3, 'n_repeats': 3, 'resampling': 0, 'rope': 0.1, 'sample_size': 9, 'savedWidgetGeometry': None, 'shuffle_stratified': True, 'use_rope': False, 'score_table': {'show_score_hints': {'Model_': True, 'Train_': False, 'Test_': False, 'CA': True, 'PrecisionRecallFSupport': True, 'TargetScore': True, 'Precision': True, 'Recall': True, 'F1': True, 'AUC': True, 'LogLoss': False, 'Specificity': False, 'MatthewsCorrCoefficient': True, 'MSE': True, 'RMSE': True, 'MAE': True, 'MAPE': True, 'SMAPE': True, 'R2': True, 'CVRMSE': False, 'ClusteringScore': True, 'Silhouette': True, 'AdjustedMutualInfoScore': True}}, '__version__': 4, 'context_settings': []}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

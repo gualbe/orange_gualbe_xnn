@@ -67,3 +67,20 @@ not included in this package:
 The widgets of this add-on import and subclass Orange classes (such as
 OWWidget). No source code from Orange or from other projects has been copied
 into this package.
+
+
+User manual
+-----------
+
+The user manual (manual/ and its web version in docs/), which is not included
+in the distributed package, shows screenshots of Orange with its icons, under
+the terms stated above. Its exercises use data sets that come with Orange.
+
+Its web version includes these fonts, in WOFF2 format, each under the SIL Open
+Font License, version 1.1; the license texts are next to the fonts, in
+manual/fuentes/web/estatico/fuentes/ and docs/assets/fuentes/:
+
+- Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project Authors
+  (https://github.com/ateliertriay/bricolage)
+- Red Hat Text and Red Hat Mono, Copyright 2024 The Red Hat Project Authors
+  (https://github.com/RedHatOfficial/RedHatFont)

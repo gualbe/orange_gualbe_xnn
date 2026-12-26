@@ -24,3 +24,5 @@ Primera versión: diez widgets, con la interfaz y la ayuda en inglés y en espa�
 - **Support & Confidence**: cuánto se acierta si solo se contesta cuando se está seguro, con cualquier modelo.
 - Una sola tabla de vecinos, compartida entre los widgets: 20.000 filas con 30 variables, en un segundo.
 - Seis workflows de ejemplo.
+- [Manual de usuario](https://gualbe.github.io/orange_gualbe_xnn/) en español, también en PDF y Word: las ideas necesarias, los
+  widgets control a control, cuándo ayuda cada uno y cuándo no, y once ejercicios con sus soluciones.

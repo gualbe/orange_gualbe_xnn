@@ -36,14 +36,17 @@ orange_gualbe_xnn
 
    **How the class is kept out.** The class is never part of the distance, a row is never its own neighbor,
    and what depends on the class of the row itself goes to the metas of the table, never to its variables,
-   where a model would find the answer. The columns of :ref:`neighborhood features` are measured without the
-   row, and those of new rows only look at the training ones.
+   where a model would find the answer. The columns of :ref:`neighborhood features` are measured with
+   rows of other parts of the table, and those of new rows only look at the training ones.
 
    Every widget has a language selector (English / Español) in its status bar; this help follows it, and
    also has its own buttons at the top of each page.
 
    To start with a ready-made case, open **Help → Example Workflows** in the menu of Orange: those of this
    add-on start with “Extended Nearest Neighbors”.
+
+   To learn step by step there is a `user manual <https://gualbe.github.io/orange_gualbe_xnn/>`__, in Spanish, with eleven
+   exercises.
 
 .. container:: lang-es
 
@@ -79,13 +82,16 @@ orange_gualbe_xnn
    **Cómo se evita que la clase se cuele.** La clase nunca entra en la distancia, una fila nunca es su
    propia vecina y lo que depende de la clase de la propia fila va a las metas de la tabla, nunca a sus
    variables, donde un modelo encontraría la respuesta. Las columnas de :ref:`neighborhood features` se miden
-   sin contar la fila, y las de filas nuevas solo miran las de entrenamiento.
+   con filas de otras partes de la tabla, y las de filas nuevas solo miran las de entrenamiento.
 
    Cada widget tiene un selector de idioma (English / Español) en su barra de estado; esta ayuda lo sigue, y
    además tiene sus propios botones arriba de cada página.
 
    Para empezar con un caso resuelto, abre **Help → Example Workflows** en el menú de Orange: los de este
    add-on empiezan por «Extended Nearest Neighbors».
+
+   Para aprender paso a paso hay un `manual de usuario <https://gualbe.github.io/orange_gualbe_xnn/>`__ con once
+   ejercicios.
 
 .. toctree::
    :maxdepth: 1

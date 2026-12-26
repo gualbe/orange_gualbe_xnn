@@ -56,6 +56,11 @@ Row Reliability
       only cleans the training rows. What you mark by hand does not go in the Preprocessor. The third example
       workflow shows the difference.
 
+      In Orange, Logistic Regression
+      and Naive Bayes stop preparing the data by themselves when they get a Preprocessor. The first then fails with
+      categories or missing values, and the second, with numbers. Use Continuize and Impute first, or
+      Discretize for Naive Bayes.
+
    .. [NSa] Napierala, K. and Stefanowski, J. (2016). Types of minority class examples and their influence on
       learning classifiers from imbalanced data. *Journal of Intelligent Information Systems* 46, 563-597.
    .. [SMG] Smith, M. R., Martinez, T. and Giraud-Carrier, C. (2014). An instance level analysis of data
@@ -113,6 +118,11 @@ Row Reliability
       parece mejor sin ellas. Conecta **Preprocessor** al modelo y prueba con todos los datos: Orange solo limpia
       las filas de entrenamiento. Lo marcado a mano no va en el Preprocessor. El tercer flujo de ejemplo enseña
       la diferencia.
+
+      En Orange, Logistic
+      Regression y Naive Bayes dejan de preparar los datos por su cuenta cuando reciben un Preprocessor. La primera
+      falla entonces con categorías o huecos, y el segundo, con números. Usa antes Continuize e Impute, o
+      Discretize para Naive Bayes.
 
    .. [NSb] Napierala, K. y Stefanowski, J. (2016). Types of minority class examples and their influence on
       learning classifiers from imbalanced data. *Journal of Intelligent Information Systems* 46, 563-597.
