@@ -1,6 +1,6 @@
 # orange_gualbe_xnn — Extended Nearest Neighbors
 
-Extended nearest neighbors (XNN) for Orange: what the neighborhood of each row says about its class. Responde siempre en español de España. Esta carpeta es la de la
+Extended nearest neighbors (XNN) for Orange Data Mining: what the neighborhood of each row says about its class. Responde siempre en español de España. Esta carpeta es la de la
 sesión de trabajo `xnn-mant`; la coordinadora del grupo vive en
 `../orange-hub` y te manda las peticiones.
 
