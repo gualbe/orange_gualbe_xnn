@@ -92,7 +92,8 @@ guardan en `tests/datos/`; `tests/test_cifras.py` comprueba que coinciden. `test
 
 ## Manual de usuario
 
-En español: `manual/` (Word y PDF) y `docs/` (web, para GitHub Pages: https://gualbe.github.io/orange_gualbe_xnn/). No se
+En español: `manual/` (PDF) y `docs/` (web, para GitHub Pages: https://gualbe.github.io/orange_gualbe_xnn/). El Word del que
+sale el PDF se queda en el equipo (`*.docx`, en `.gitignore`): no se sube ni se enlaza. No se
 editan a mano: los rehace `manual/fuentes/generar.sh`, y con `--capturas` repite los ejercicios con los widgets reales y
 falla si una cifra ya no es la de `cifras.json`.
 
@@ -100,6 +101,9 @@ falla si una cifra ya no es la de `cifras.json`.
   (6 a 9 y apéndices). `[[clave]]` es una cifra de `cifras.json`; las `m_…`, de `tests/datos/`.
 - `web/` es común a los add-ons y se cambia en fs.
 - Si cambia un widget, su ayuda, un ejemplo, una medida o la versión, hay que rehacer el manual.
+
+En Orange se abre desde Help → Add-on User Manuals (`_manuales.py`; norma, en `../orange-hub/conocimiento/presentacion.md`).
+`README.md` es para quien usa el add-on, en inglés y español; cómo se construye y se publica está en `DESARROLLO.md`.
 
 ## Pruebas
 
@@ -114,7 +118,8 @@ código distinto de 0 si algo falla.
 ## Ficheros comunes con los otros add-ons
 
 Iguales en todos salvo el nombre del paquete: `.github/workflows/publish.yml`,
-`.gitignore`, `LICENSE`, `assets/ejemplos_lienzo.py`, `manual/fuentes/web/`,
+`.gitignore`, `LICENSE`, `assets/ejemplos_lienzo.py`, `assets/cabecera.py`, `_manuales.py`,
+`tests/test_manuales.py`, `manual/fuentes/web/`,
 `tests/comprobar_wheel_ejemplos.py`, `doc/conf.py` (salvo idioma y estáticos), la estructura de
 `pyproject.toml` y la cabecera de `widgets/__init__.py` (`WIDGET_HELP_PATH`). Si un
 cambio toca uno de ellos, dilo en el informe a la coordinadora.
