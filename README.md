@@ -1,11 +1,17 @@
 # orange_gualbe_xnn
 
-[![PyPI](https://img.shields.io/pypi/v/orange-gualbe-xnn)](https://pypi.org/project/orange-gualbe-xnn/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25682370.svg)](https://doi.org/10.5281/zenodo.25682370)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gualbe/orange_gualbe_xnn/main/assets/banner.svg" alt="orange_gualbe_xnn" width="860">
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/orange-gualbe-xnn/"><img src="https://img.shields.io/pypi/v/orange-gualbe-xnn?label=PyPI&color=blue" alt="PyPI"></a>
+  <a href="https://github.com/gualbe/orange_gualbe_xnn/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0-or-later"></a>
+  <a href="https://orangedatamining.com/"><img src="https://img.shields.io/badge/Orange3-add--on-F7941D" alt="Orange3 add-on"></a>
+  <a href="https://doi.org/10.5281/zenodo.25682370"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25682370.svg" alt="DOI"></a>
+</p>
 
 **[English](#english)** · **[Español](#español)**
-
-![Class Space](https://raw.githubusercontent.com/gualbe/orange_gualbe_xnn/main/doc/images/classspace_en.png)
 
 ## English
 
@@ -13,6 +19,10 @@ Add-on for [Orange Data Mining](https://orangedatamining.com/): **what the neigh
 class**. The label says which class a row belongs to, but not whether it is in the middle of its class, on the
 border or surrounded by another one. Its neighbors do. Ten widgets, in the **Extended Nearest Neighbors**
 category, with their interface and help in English and Spanish.
+
+![Class Space with the iris dataset: a triangle with a corner for each class](https://raw.githubusercontent.com/gualbe/orange_gualbe_xnn/main/doc/images/classspace_en.png)
+
+### Widgets
 
 | Widget | What it does |
 |---|---|
@@ -27,36 +37,76 @@ category, with their interface and help in English and Spanish.
 | **Neighborhood Subset** | The variables that are enough for the neighbors, next to what would be found with the classes shuffled. |
 | **Support & Confidence** | How often a model is right if it only answers when it is sure, for any model tested in Orange. |
 
-**What to expect.** Compared with ordinary kNN in 15 data sets, XNN orders the rows better when there are few
-neighbors (with 3, AUC 0.892 against 0.877, better in 13 of 15), but it does not get more rows right, and with many
-neighbors it gets fewer. The help of the neighborhood depends on the model: in the same data sets, extended labels take
-a single tree from an AUC of 0.832 to 0.888 (better in 15 of 15) and a model for each group improves random forests in
-14 of 15, but weights help no model and splitting classes helps only naive Bayes. Every widget shows its reference and
-says so when there is no improvement.
+### Installation
 
-It needs nothing but Orange. Tested on macOS with Orange 3.40 and 3.41; not yet on Windows or Linux. To start, open
-**Help → Example Workflows** and look for “Extended Nearest Neighbors”. To install it, in Orange: **Options →
-Add-ons… → Add more…**, type `orange_gualbe_xnn`, and restart Orange.
+In Orange: **Options → Add-ons… → Add more…**, type `orange_gualbe_xnn`, and restart Orange. Or with `pip`, in the same
+Python environment as Orange:
 
-The method and its references are explained in the help of each widget.
+```bash
+pip install orange_gualbe_xnn
+```
+
+It needs nothing but Orange 3.32 or later. Tested on macOS with Orange 3.40 and 3.41; not yet on Windows or Linux.
+
+### Example workflows
+
+In Orange, **Help → Example Workflows**: the titles of the six in this add-on start with “Extended Nearest Neighbors”.
+Their notes are in English and Spanish, and their data come with Orange.
+
+1. **What the neighborhood says**: the four basic widgets with the iris data.
+2. **XNN against ordinary kNN**: the same neighbors, with cross-validation.
+3. **Cleaning rows without cheating**: why a model is not tested without the difficult rows.
+4. **Helping a tree**: extended labels, a tree for each group, and answering only when it is sure.
+5. **Fewer variables, or new ones**: Neighborhood Subset and Neighborhood Features, tested without cheating.
+6. **Classes in pieces**: naive Bayes with the Titanic classes split into zones.
 
 ### User manual
 
-What can and cannot be done, the ideas you need, the ten widgets control by control, when each one helps and when it does
-not, and eleven step-by-step exercises with their screenshots and solutions. **The manual is in Spanish**; the help of
-each widget (F1) is in English and Spanish.
+In Orange, **Help → Add-on User Manuals → Extended Nearest Neighbors**. What can and cannot be done, the ideas you need,
+the ten widgets control by control, when each one helps and when it does not, and eleven step-by-step exercises with
+their screenshots and solutions. **The manual is in Spanish**; the help of each widget (F1), which explains the method
+and gives its references, is in English and Spanish.
 
 - [Manual on the web (Spanish)](https://gualbe.github.io/orange_gualbe_xnn/), with a search box
 - [Manual in PDF (Spanish)](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.pdf)
-- [Manual in Word (Spanish)](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.docx)
+
+### What to expect
+
+Compared with ordinary kNN in 15 data sets, XNN orders the rows better when there are few neighbors (with 3, AUC 0.892
+against 0.877, better in 13 of 15), but it does not get more rows right, and with many neighbors it gets fewer.
+
+The help of the neighborhood depends on the model: in the same data sets, extended labels take a single tree from an AUC
+of 0.832 to 0.888 (better in 15 of 15) and a model for each group improves random forests in 14 of 15, but weights help
+no model and splitting classes helps only naive Bayes. Every widget shows its reference and says so when there is no
+improvement.
+
+### Development
+
+How to build, test and publish it: [`DESARROLLO.md`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/DESARROLLO.md) (in
+Spanish). What changed in each version: [`CHANGELOG.md`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CHANGELOG.md)
+(in Spanish).
+
+### License and authorship
+
+**Author:** Gualberto Asencio Cortés · Copyright © 2026.
+
+Free software under the [GPL-3.0-or-later](https://github.com/gualbe/orange_gualbe_xnn/blob/main/LICENSE), with the
+additional terms in [`NOTICE`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/NOTICE): keep the attribution to the
+author, mark modified versions as such, and publish them under another name.
+
+It depends on Orange Data Mining (GPL-3.0 or later, Bioinformatics Laboratory, University of Ljubljana), which is
+installed separately. No code has been copied from Orange or from other projects.
 
 ### Citing
 
-Cite the add-on with its DOI, [10.5281/zenodo.25682370](https://doi.org/10.5281/zenodo.25682370), which always leads to the latest
-version:
+With its general Zenodo DOI, [10.5281/zenodo.25682370](https://doi.org/10.5281/zenodo.25682370), which always leads to the
+latest version:
 
 > Asencio Cortés, G. (2026). *orange_gualbe_xnn* [Software]. Zenodo.
 > https://doi.org/10.5281/zenodo.25682370
+
+The metadata are in [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff); GitHub gives
+them in APA or BibTeX format with “Cite this repository”. Each version also has its own DOI on Zenodo.
 
 ## Español
 
@@ -65,18 +115,7 @@ clase**. La etiqueta dice de qué clase es una fila, pero no si está en el cent
 de otra. Sus vecinos sí lo dicen. Diez widgets, en la categoría **Extended Nearest Neighbors**, con la interfaz y la
 ayuda en inglés y en español.
 
-### Instalación
-
-Desde Orange: menú **Options → Add-ons…**, botón **Add more…**, escribe
-`orange_gualbe_xnn` y reinicia Orange.
-
-O con `pip`, en el mismo entorno de Python que Orange:
-
-```bash
-pip install orange_gualbe_xnn
-```
-
-No necesita nada más que Orange. Se ha probado en macOS con Orange 3.40 y 3.41; en Windows y Linux, todavía no.
+![Class Space con los datos iris: un triángulo con un vértice por clase](https://raw.githubusercontent.com/gualbe/orange_gualbe_xnn/main/doc/images/classspace_es.png)
 
 ### Widgets
 
@@ -93,6 +132,39 @@ No necesita nada más que Orange. Se ha probado en macOS con Orange 3.40 y 3.41;
 | **Neighborhood Subset** | Las variables que les bastan a los vecinos, junto a lo que se encontraría con las clases barajadas. |
 | **Support & Confidence** | Cuánto acierta un modelo si solo contesta cuando está seguro, con cualquier modelo probado en Orange. |
 
+### Instalación
+
+En Orange: **Options → Add-ons… → Add more…**, escribe `orange_gualbe_xnn` y reinicia Orange. O con `pip`, en el mismo
+entorno de Python que Orange:
+
+```bash
+pip install orange_gualbe_xnn
+```
+
+No necesita nada más que Orange 3.32 o posterior. Probado en macOS con Orange 3.40 y 3.41; en Windows y Linux, todavía
+no.
+
+### Workflows de ejemplo
+
+En Orange, **Help → Example Workflows**: el título de los seis de este add-on empieza por «Extended Nearest Neighbors».
+Sus notas están en inglés y en español, y sus datos vienen con Orange.
+
+1. **Lo que dice el vecindario**: los cuatro widgets básicos con los datos iris.
+2. **XNN frente al kNN normal**: los mismos vecinos, con validación cruzada.
+3. **Limpiar sin hacer trampa**: por qué no se prueba un modelo sin las filas difíciles.
+4. **Ayudar a un árbol**: etiquetas extendidas, un árbol por grupo y contestar solo cuando está seguro.
+5. **Menos variables, o variables nuevas**: Neighborhood Subset y Neighborhood Features, probados sin hacer trampa.
+6. **Clases en trozos**: naive Bayes con las clases del Titanic partidas en zonas.
+
+### Manual de usuario
+
+En Orange, **Help → Add-on User Manuals → Extended Nearest Neighbors**. Qué se puede hacer y qué no, las ideas
+necesarias, los diez widgets control a control, cuándo ayuda cada uno y cuándo no, y once ejercicios paso a paso, con sus
+capturas y sus soluciones. La ayuda de cada widget (F1) explica el método, con sus referencias bibliográficas.
+
+- [Manual en la web](https://gualbe.github.io/orange_gualbe_xnn/), con buscador
+- [Manual en PDF](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.pdf)
+
 ### Qué esperar
 
 Comparado con el kNN normal en 15 conjuntos de datos, XNN ordena mejor las filas cuando hay pocos vecinos (con 3, AUC
@@ -102,66 +174,10 @@ La ayuda del vecindario depende del modelo: en los mismos conjuntos, las etiquet
 AUC de 0,832 a 0,888 (mejor en 15 de 15) y un modelo por grupo mejora al bosque en 14 de 15, pero los pesos no ayudan a
 ningún modelo y partir las clases solo ayuda a naive Bayes. Cada widget enseña su referencia y dice cuándo no hay mejora.
 
-### El método
+### Desarrollo
 
-Se explica en la ayuda de cada widget, con sus referencias bibliográficas.
-
-### Manual de usuario
-
-Qué se puede hacer y qué no, las ideas necesarias, los diez widgets control a control, cuándo ayuda cada uno y cuándo no,
-y once ejercicios paso a paso, con sus capturas y sus soluciones.
-
-- [Manual en la web](https://gualbe.github.io/orange_gualbe_xnn/), con buscador
-- [Manual en PDF](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.pdf)
-- [Manual en Word](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.docx)
-
-### Workflows de ejemplo
-
-En Orange, menú **Help → Example Workflows**: el título de los ejemplos de este
-add-on empieza por «Extended Nearest Neighbors».
-
-1. **Lo que dice el vecindario**: los cuatro widgets básicos con los datos iris.
-2. **XNN frente al kNN normal**: los mismos vecinos, con validación cruzada.
-3. **Limpiar sin hacer trampa**: por qué no se prueba un modelo sin las filas difíciles.
-4. **Ayudar a un árbol**: etiquetas extendidas, un árbol por grupo y contestar solo cuando está seguro.
-5. **Menos variables, o variables nuevas**: Neighborhood Subset y Neighborhood Features, probados sin hacer trampa.
-6. **Clases en trozos**: naive Bayes con las clases del Titanic partidas en zonas.
-
-Se describen en `assets/generar_ejemplos.py`, que los monta con los widgets reales
-y los guarda en `orangecontrib/orange_gualbe_xnn/tutorials/`:
-
-```bash
-python assets/generar_ejemplos.py
-```
-
-### Ayuda de los widgets
-
-La ayuda (F1 / icono "?") se genera con Sphinx dentro del propio paquete y debe
-reconstruirse antes de empaquetar:
-
-```bash
-pip install sphinx
-python -m sphinx -b html doc orangecontrib/orange_gualbe_xnn/_help/html
-```
-
-Las capturas las hace `assets/capturas_ayuda.py`, y las cifras, `assets/medir_xnn.py`,
-`assets/medir_limpieza.py`, `assets/medir_mejoras.py` y `assets/medir_azar.py`.
-
-### Manual de usuario: cómo se rehace
-
-El manual en Word y PDF (`manual/`) y su versión web (`docs/`, para GitHub Pages) salen de los mismos textos con
-`manual/fuentes/generar.sh`; no se editan a mano. Con `--capturas` repite además los ejercicios con los widgets reales, y
-falla si alguna cifra ha cambiado. No confundas `docs/` con `doc/`, la ayuda de los widgets.
-
-### Mantenimiento y publicación en PyPI
-
-Este repositorio es la **fuente de verdad** del add-on. La publicación en
-[PyPI](https://pypi.org/project/orange-gualbe-xnn/) es automática mediante
-[Trusted Publishing](https://docs.pypi.org/trusted-publishers/): al publicar una
-release `vX.Y.Z` en GitHub, el workflow `.github/workflows/publish.yml` genera la
-ayuda, construye el paquete, lo sube a PyPI y adjunta los ficheros a la release.
-El workflow rechaza la publicación si la etiqueta no coincide con la versión de
-`pyproject.toml`.
+Cómo se construye, se prueba y se publica: [`DESARROLLO.md`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/DESARROLLO.md).
+Qué cambió en cada versión: [`CHANGELOG.md`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CHANGELOG.md).
 
 ### Licencia y autoría
 
@@ -192,7 +208,13 @@ debes publicarla con otro nombre de paquete y de proyecto (que no contenga esos
 nombres), indicar que es una versión modificada de `orange_gualbe_xnn` y no
 presentarla como oficial ni como obra del autor.
 
-**Cómo citar.** Cita el add-on con su DOI general de Zenodo,
+**Componentes de terceros.** El add-on depende de Orange Data Mining (GPL-3.0 o
+posterior, Bioinformatics Laboratory, Universidad de Liubliana), que se instala
+aparte. No se ha copiado código de Orange ni de otros proyectos.
+
+### Cómo citar
+
+Cita el add-on con su DOI general de Zenodo,
 [10.5281/zenodo.25682370](https://doi.org/10.5281/zenodo.25682370), que remite siempre a la
 última versión (cada una tiene además el suyo). También puedes tomar los metadatos de
 [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff)
@@ -200,7 +222,3 @@ presentarla como oficial ni como obra del autor.
 
 > Asencio Cortés, G. (2026). *orange_gualbe_xnn* (versión X.Y.Z)
 > [Software]. Zenodo. https://doi.org/10.5281/zenodo.25682370
-
-**Componentes de terceros.** El add-on depende de Orange Data Mining (GPL-3.0 o
-posterior, Bioinformatics Laboratory, Universidad de Liubliana), que se instala
-aparte. No se ha copiado código de Orange ni de otros proyectos.

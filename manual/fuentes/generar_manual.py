@@ -123,6 +123,8 @@ def primeros_pasos(m):
             "El **idioma** se cambia con el selector que hay abajo a la derecha en cualquiera de los diez widgets, y vale "
             "para todos.",
             "**F1**, o el botón **?** de abajo a la izquierda, abre la ayuda del widget.",
+            "**Este manual** se abre desde el menú **Help → Add-on User Manuals → Extended Nearest Neighbors**. Es la "
+            "versión web, así que hace falta conexión.",
             "Todo lo que lleva azar **usa siempre la misma semilla**: si repites, sale lo mismo.")
     m.recuadro("nota", "En este manual, los textos entre comillas y en rojo, como «Vecinos», son etiquetas de la pantalla. Los "
                "nombres de widgets y conexiones se escriben como aparecen en Orange. Los widgets propios de Orange se ven en "

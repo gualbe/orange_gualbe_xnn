@@ -46,7 +46,7 @@ orange_gualbe_xnn
    add-on start with “Extended Nearest Neighbors”.
 
    To learn step by step there is a `user manual <https://gualbe.github.io/orange_gualbe_xnn/>`__, in Spanish, with eleven
-   exercises.
+   exercises. It also opens from Orange, in **Help → Add-on User Manuals**.
 
 .. container:: lang-es
 
@@ -91,7 +91,7 @@ orange_gualbe_xnn
    add-on empiezan por «Extended Nearest Neighbors».
 
    Para aprender paso a paso hay un `manual de usuario <https://gualbe.github.io/orange_gualbe_xnn/>`__ con once
-   ejercicios.
+   ejercicios. También se abre desde Orange, en **Help → Add-on User Manuals**.
 
 .. toctree::
    :maxdepth: 1

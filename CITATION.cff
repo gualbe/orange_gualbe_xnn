@@ -6,7 +6,7 @@ abstract: "Extended nearest neighbors (XNN) for Orange: a map of the classes, a 
 authors:
   - family-names: "Asencio Cortés"
     given-names: "Gualberto"
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-27"
 license: GPL-3.0-or-later
 doi: "10.5281/zenodo.25682370"

@@ -4,6 +4,8 @@
 
 import os
 
+from .._manuales import registra
+
 NAME = "Extended Nearest Neighbors"
 DESCRIPTION = "Extended nearest neighbors (XNN) for Orange: what the neighborhood of each row says about its class."
 ICON = "icons/category.svg"
@@ -20,3 +22,6 @@ _HELP_DIR = os.path.normpath(
 WIDGET_HELP_PATH = (
     (_HELP_DIR + os.sep, None),
 )
+
+# El manual de usuario, en Help → Add-on User Manuals
+registra(NAME)

@@ -3,6 +3,14 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-xnn/).
 
+## 0.2.0 (2026-12-27)
+
+- Nuevo: el manual de usuario se abre desde Orange, en **Help → Add-on User Manuals → Extended Nearest Neighbors**. En ese
+  submenú aparecen los manuales de todos los add-ons `orange_gualbe` instalados que ya incluyan esta novedad.
+- La página del add-on en GitHub y en PyPI tiene las mismas secciones en inglés y en español.
+- El manual se publica en PDF y en la web; ya no en Word.
+- Los diez widgets no cambian: no hay que repetir nada.
+
 ## 0.1.0 (2026-12-27)
 
 Primera versión. Add-on para [Orange Data Mining](https://orangedatamining.com/) que mira las filas más parecidas a cada
