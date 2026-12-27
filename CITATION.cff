@@ -7,7 +7,7 @@ authors:
   - family-names: "Asencio Cortés"
     given-names: "Gualberto"
 version: "0.1.0"
-# date-released: se añade el día en que se publique
+date-released: "2026-12-27"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/gualbe/orange_gualbe_xnn"
 url: "https://pypi.org/project/orange-gualbe-xnn/"

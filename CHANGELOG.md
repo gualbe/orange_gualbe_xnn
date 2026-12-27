@@ -3,7 +3,7 @@
 Cada versión se publica a la vez en GitHub (release `vX.Y.Z`) y en
 [PyPI](https://pypi.org/project/orange-gualbe-xnn/).
 
-## 0.1.0 (fecha pendiente: sin publicar)
+## 0.1.0 (2026-12-27)
 
 Primera versión. Add-on para [Orange Data Mining](https://orangedatamining.com/) que mira las filas más parecidas a cada
 una, su vecindario, y lo usa para dibujar las clases, revisar las filas dudosas y ayudar a otros modelos.
