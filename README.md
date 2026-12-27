@@ -1,5 +1,8 @@
 # orange_gualbe_xnn
 
+[![PyPI](https://img.shields.io/pypi/v/orange-gualbe-xnn)](https://pypi.org/project/orange-gualbe-xnn/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25682370.svg)](https://doi.org/10.5281/zenodo.25682370)
+
 **[English](#english)** · **[Español](#español)**
 
 ![Class Space](https://raw.githubusercontent.com/gualbe/orange_gualbe_xnn/main/doc/images/classspace_en.png)
@@ -46,6 +49,14 @@ each widget (F1) is in English and Spanish.
 - [Manual on the web (Spanish)](https://gualbe.github.io/orange_gualbe_xnn/), with a search box
 - [Manual in PDF (Spanish)](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.pdf)
 - [Manual in Word (Spanish)](https://github.com/gualbe/orange_gualbe_xnn/blob/main/manual/Manual_usuario_orange_gualbe_xnn.docx)
+
+### Citing
+
+Cite the add-on with its DOI, [10.5281/zenodo.25682370](https://doi.org/10.5281/zenodo.25682370), which always leads to the latest
+version:
+
+> Asencio Cortés, G. (2026). *orange_gualbe_xnn* [Software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25682370
 
 ## Español
 
@@ -181,12 +192,14 @@ debes publicarla con otro nombre de paquete y de proyecto (que no contenga esos
 nombres), indicar que es una versión modificada de `orange_gualbe_xnn` y no
 presentarla como oficial ni como obra del autor.
 
-**Cómo citar.** Si usas el add-on en un trabajo académico, cítalo con los
-metadatos de [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff)
+**Cómo citar.** Cita el add-on con su DOI general de Zenodo,
+[10.5281/zenodo.25682370](https://doi.org/10.5281/zenodo.25682370), que remite siempre a la
+última versión (cada una tiene además el suyo). También puedes tomar los metadatos de
+[`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff)
 (GitHub ofrece «Cite this repository» con el formato APA o BibTeX), por ejemplo:
 
 > Asencio Cortés, G. (2026). *orange_gualbe_xnn* (versión X.Y.Z)
-> [Software]. https://github.com/gualbe/orange_gualbe_xnn
+> [Software]. Zenodo. https://doi.org/10.5281/zenodo.25682370
 
 **Componentes de terceros.** El add-on depende de Orange Data Mining (GPL-3.0 o
 posterior, Bioinformatics Laboratory, Universidad de Liubliana), que se instala
