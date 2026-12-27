@@ -1,7 +1,7 @@
 {
   "title": "orange_gualbe_xnn",
   "upload_type": "software",
-  "description": "<p>Extended nearest neighbors (XNN) for Orange: what the neighborhood of each row says about its class. A map of the classes, a neighborhood explorer, a nearest neighbors model compared with ordinary kNN, the reliability of each row and six widgets that use the neighborhood to improve any other model.</p>\n<p>© 2026 Gualberto Asencio Cortés. Software libre bajo la licencia GPL-3.0-or-later, con los términos adicionales del fichero NOTICE.</p>",
+  "description": "<p>Extended nearest neighbors (XNN) for Orange Data Mining: what the neighborhood of each row says about its class. A map of the classes, a neighborhood explorer, a nearest neighbors model compared with ordinary kNN, the reliability of each row and six widgets that use the neighborhood to improve any other model.</p>\n<p>© 2026 Gualberto Asencio Cortés. Software libre bajo la licencia GPL-3.0-or-later, con los términos adicionales del fichero NOTICE.</p>",
   "creators": [
     {
       "name": "Asencio Cortés, Gualberto"

@@ -99,14 +99,13 @@ installed separately. No code has been copied from Orange or from other projects
 
 ### Citing
 
-With its general Zenodo DOI, [10.5281/zenodo.25682370](https://doi.org/10.5281/zenodo.25682370), which always leads to the
-latest version:
+With its general Zenodo DOI, which always leads to the latest version:
 
-> Asencio Cortés, G. (2026). *orange_gualbe_xnn* [Software]. Zenodo.
-> https://doi.org/10.5281/zenodo.25682370
+> Asencio Cortés, G. (2026). *orange_gualbe_xnn* [Software].
+> Zenodo. https://doi.org/10.5281/zenodo.25682370
 
-The metadata are in [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff); GitHub gives
-them in APA or BibTeX format with “Cite this repository”. Each version also has its own DOI on Zenodo.
+The metadata are in [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff); GitHub gives them in APA or BibTeX format with “Cite this
+repository”. Each release also has its own DOI on Zenodo.
 
 ## Español
 
@@ -214,11 +213,10 @@ aparte. No se ha copiado código de Orange ni de otros proyectos.
 
 ### Cómo citar
 
-Cita el add-on con su DOI general de Zenodo,
-[10.5281/zenodo.25682370](https://doi.org/10.5281/zenodo.25682370), que remite siempre a la
-última versión (cada una tiene además el suyo). También puedes tomar los metadatos de
-[`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff)
-(GitHub ofrece «Cite this repository» con el formato APA o BibTeX), por ejemplo:
+Con su DOI general de Zenodo, que remite siempre a la última versión:
 
-> Asencio Cortés, G. (2026). *orange_gualbe_xnn* (versión X.Y.Z)
-> [Software]. Zenodo. https://doi.org/10.5281/zenodo.25682370
+> Asencio Cortés, G. (2026). *orange_gualbe_xnn* [Software].
+> Zenodo. https://doi.org/10.5281/zenodo.25682370
+
+Los metadatos están en [`CITATION.cff`](https://github.com/gualbe/orange_gualbe_xnn/blob/main/CITATION.cff); GitHub los da en formato APA o BibTeX con «Cite this
+repository». Cada release tiene además su propio DOI en Zenodo.

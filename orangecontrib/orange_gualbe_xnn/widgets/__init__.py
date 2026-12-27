@@ -7,7 +7,7 @@ import os
 from .._manuales import registra
 
 NAME = "Extended Nearest Neighbors"
-DESCRIPTION = "Extended nearest neighbors (XNN) for Orange: what the neighborhood of each row says about its class."
+DESCRIPTION = "Extended nearest neighbors (XNN) for Orange Data Mining: what the neighborhood of each row says about its class"
 ICON = "icons/category.svg"
 BACKGROUND = "#D64545"
 

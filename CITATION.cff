@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Si usas este software, cítalo con los metadatos de este fichero."
 type: software
 title: "orange_gualbe_xnn"
-abstract: "Extended nearest neighbors (XNN) for Orange: a map of the classes, a neighborhood explorer, a nearest neighbors model, the reliability of each row and six widgets that use the neighborhood to improve any other model."
+abstract: "Extended nearest neighbors (XNN) for Orange Data Mining: a map of the classes, a neighborhood explorer, a nearest neighbors model, the reliability of each row and six widgets that use the neighborhood to improve any other model."
 authors:
   - family-names: "Asencio Cortés"
     given-names: "Gualberto"

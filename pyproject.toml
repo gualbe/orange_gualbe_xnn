@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "orange_gualbe_xnn"
 version = "0.2.0"
-description = "Extended nearest neighbors (XNN) for Orange: what the neighborhood of each row says about its class."
+description = "Extended nearest neighbors (XNN) for Orange Data Mining: what the neighborhood of each row says about its class"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "GPL-3.0-or-later"
